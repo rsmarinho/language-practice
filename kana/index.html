@@ -434,7 +434,7 @@ function flickHint(k){
       if(d>=0){const b=rowStr(id)[0];return(m?(m===1?'゛':'゜')+' then ':'')+(st.fkLabel==='both'?b:ROMA[b])+' '+DIRS[d]}}}
   return''}
 function fDir(dx,dy){if(Math.hypot(dx,dy)<18)return 0;return Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?2:4)}
-function fPaint(){const p=fact.pop;p.innerHTML='';const POS={4:0,1:1,2:2,3:3,7:4};
+function fPaint(){const p=fact.pop;p.innerHTML='';const POS={4:0,3:1,1:2,5:3,7:4};
   for(let i=0;i<9;i++){const s=document.createElement('span'),v=POS[i];
     if(v===undefined||!fact.chars[v])s.className='x';else{const c=fact.chars[v],ro=ROMA[c]||c;
       if(st.fkLabel==='both'){s.textContent=c;const sm=document.createElement('small');sm.textContent=ro;s.appendChild(sm)}else{s.textContent=ro;s.className='ro'}
