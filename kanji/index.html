@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji Trainer</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kanji">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#fff1f4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused, a quiet study desk.
+   IDEA: genkō yōshi manuscript paper — each kanji sits in its ruled practice square.
+   PICTURE: one big practice square with the kanji in brush-like serif, a vermilion seal for its rank.
+   COLOUR and TYPE: washi white, sumi ink, vermilion seal; Noto Serif JP for kanji, Zen Kaku Gothic New for UI.
+   LAYOUT: modest header, the card as hero, controls under it; one column, stacks naturally on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff1f4,#1e1218);--paper:light-dark(#ffffff,#2a1a22);--ink:light-dark(#3a1f2c,#fbe6ee);
+--mute:light-dark(#8a6475,#c19aab);--line:light-dark(#f4d6df,#47303b);--seal:light-dark(#e0507f,#ff86ad);--wash:light-dark(#ffd3e0,#5a2440);
+--good:light-dark(#2f7a57,#7fd4a8);--bad:light-dark(#c23b2a,#ff8b78)}
+:root[data-scheme=sora]{--bg:light-dark(#e3f1fa,#0e1a24);--paper:light-dark(#ffffff,#16263a);--ink:light-dark(#12324f,#e2eef8);--mute:light-dark(#4b6c88,#9db7cc);--line:light-dark(#cfe3f0,#26394d);--seal:light-dark(#1f73c7,#6fb2ff);--wash:light-dark(#bfe0f5,#1c3f63)}
+:root[data-scheme=sumi]{--bg:light-dark(#f7f4ec,#17150f);--paper:light-dark(#fffdf7,#211e17);--ink:light-dark(#1d1b16,#efe9da);--mute:light-dark(#6c665a,#a39b88);--line:light-dark(#e6e0d1,#36322a);--seal:light-dark(#c8321f,#e5553f);--wash:light-dark(#efe4cf,#2c261c)}
+:root[data-scheme=matcha]{--bg:light-dark(#f0f5e8,#12180f);--paper:light-dark(#fbfdf6,#1b2417);--ink:light-dark(#1f2b17,#e6f0d8);--mute:light-dark(#5d6d4f,#a3b38f);--line:light-dark(#dbe6cb,#2f3d27);--seal:light-dark(#5b8c2a,#9ccf5f);--wash:light-dark(#d4e8b8,#2b4019)}
+:root[data-scheme=ai]{--bg:light-dark(#edf2fb,#0f1424);--paper:light-dark(#ffffff,#182038);--ink:light-dark(#14213d,#e3e9fa);--mute:light-dark(#566381,#9aa8cc);--line:light-dark(#d5def0,#283456);--seal:light-dark(#2f5bd3,#7da2ff);--wash:light-dark(#c9d8fb,#1f3170)}
+:root[data-scheme=yuzu]{--bg:light-dark(#fff6e6,#1d150a);--paper:light-dark(#fffdf8,#2a1f10);--ink:light-dark(#3b2508,#fbeed6);--mute:light-dark(#8a6a3d,#c7a77a);--line:light-dark(#f3e0bd,#45351c);--seal:light-dark(#ec7a12,#ffab4c);--wash:light-dark(#ffdca3,#5a3510)}
+:root[data-scheme=yoru]{color-scheme:dark;--bg:#1b1430;--paper:#261d42;--ink:#f1eaff;--mute:#b0a3d6;--line:#3a2f60;--seal:#ff6f91;--wash:#4b2a6e;--good:#7fe0b0;--bad:#ff8b78}
+:root[data-scheme=mooswald]{--bg:light-dark(#fbf6e8,#111a29);--paper:light-dark(#fffdf6,#182337);--ink:light-dark(#22301f,#ece6d4);--mute:light-dark(#66705c,#a3ab9e);--line:light-dark(#e3dcc6,#2a3650);--seal:light-dark(#2f5d3a,#4f8a4b);--wash:light-dark(#cfe8f2,#22325a);--good:light-dark(#2f6b3a,#9fd89a);--bad:light-dark(#c9452f,#ff8a72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-scheme=yoru]{color-scheme:dark}
+:root{--rule:color-mix(in srgb,var(--seal) 45%,var(--paper))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 90% -8%,var(--wash),transparent 70%),radial-gradient(700px 380px at -10% 105%,var(--wash),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;transition:background-color .3s}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ico{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico[aria-pressed=false]{color:var(--mute)}
+.ico[aria-expanded=true]{border-color:var(--seal);color:var(--seal)}
+.panel{max-width:860px;margin:6px auto 0;padding:0 max(5vw,16px)}
+.panel .in{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;box-shadow:0 12px 28px -18px rgba(0,0,0,.4)}
+.sw{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:10px;border:1.5px solid transparent;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start}
+.sw[aria-pressed=true]{border-color:var(--seal);font-weight:700}
+.dots{display:flex;flex:none}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--paper);margin-left:-5px}.dots i:first-child{margin-left:0}
+.jp{font-family:"Noto Serif JP",serif}
+header{padding:16px max(5vw,12px) 6px;max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(22px,4vw,34px);white-space:nowrap;line-height:1.05;font-weight:700;display:flex;align-items:center;gap:12px}
+h1 .seal{background:var(--seal);color:#fff;font-family:"Noto Serif JP",serif;font-size:.62em;padding:4px 7px;border-radius:6px;line-height:1.1}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+main{max-width:860px;margin:0 auto;padding:4px max(5vw,12px) calc(16px + env(safe-area-inset-bottom))}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:6px 0 12px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--seal);color:#fff;font-weight:700}
+button:focus-visible,select:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.prog{flex:1 1 220px;font-size:14px;color:var(--mute)}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:5px}
+.track i{display:block;height:100%;background:var(--seal);transition:width .4s}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.sq{position:relative;width:clamp(150px,min(84vw,340px,calc(100dvh - 350px)),340px);container-type:size;aspect-ratio:1;background:var(--paper);border:2px solid var(--rule);border-radius:4px;display:grid;place-items:center;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(0,0,0,.35);cursor:pointer;user-select:none}
+.sq::before,.sq::after{content:"";position:absolute;background:none;border-color:var(--rule);border-style:dashed;opacity:.55}
+.sq::before{left:50%;top:0;bottom:0;border-width:0 0 0 1px}
+.sq::after{top:50%;left:0;right:0;border-width:1px 0 0}
+.sq .k{position:relative;z-index:1;font-family:"Noto Serif JP",serif;font-weight:700;font-size:min(48vw,210px);font-size:60cqmin;line-height:1}
+.sq .k.txt{font-family:"Zen Kaku Gothic New",sans-serif;font-size:clamp(26px,7vw,38px);font-weight:700;text-align:center;padding:0 22px;line-height:1.2}
+.rank{position:absolute;right:-10px;top:-12px;z-index:2;background:var(--seal);color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:5px;transform:rotate(4deg)}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:var(--mute);z-index:1}
+.info{width:min(100%,480px);text-align:center;min-height:92px}
+.wbtn{position:absolute;z-index:2;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:color-mix(in srgb,var(--seal) 14%,var(--paper));color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.wbtn svg{width:15px;height:15px;fill:none;stroke:var(--seal);stroke-width:2.2;stroke-linejoin:round}
+#qcard{width:clamp(130px,min(70vw,300px,calc(100dvh - 455px)),300px)}
+.mean{font-size:24px;font-weight:700;line-height:1.25;margin:0 0 8px}
+.rd{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:17px}
+.rd b{font-size:12px;color:var(--mute);font-weight:500}
+.rg{display:flex;align-items:center;gap:8px;text-align:start}
+.rg>span{display:flex;flex-direction:column;line-height:1.3}
+.rg small{font-size:14px;color:var(--mute)}
+.say{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--seal);display:inline-grid;place-items:center;cursor:pointer;padding:0;vertical-align:middle}
+.say svg{width:18px;height:18px;fill:currentColor}
+.say:active{transform:scale(.92)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90vw}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(100%,480px)}
+.btn{flex:1 1 140px;min-height:52px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn:active,.opt:active{transform:scale(.97)}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.btn.yes{border-color:var(--good);background:var(--good);color:var(--paper)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,520px)}
+.opt{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:17px;padding:8px 12px;cursor:pointer;line-height:1.25}
+.opt.big{font-family:"Noto Serif JP",serif;font-size:36px;font-weight:700}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--paper))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--paper))}
+.score{font-size:15px;color:var(--mute);text-align:center}
+.score b{color:var(--ink);font-size:20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:var(--paper);border-radius:6px;font-family:"Noto Serif JP",serif;font-size:28px;color:var(--ink);cursor:pointer;position:relative;display:grid;place-items:center}
+.cell small{position:absolute;top:2px;left:4px;font:10px "Zen Kaku Gothic New",sans-serif;color:var(--mute)}
+.l1{background:color-mix(in srgb,var(--seal) 10%,var(--paper))}.l2{background:color-mix(in srgb,var(--seal) 24%,var(--paper))}.l3{background:color-mix(in srgb,var(--seal) 45%,var(--paper))}.l4{background:var(--seal);color:#fff;border-color:var(--seal)}.l4 small{color:#ffe}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);padding:24px;width:min(92vw,400px);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog{max-height:94vh;overflow:auto;padding:18px}
+.wr{width:clamp(140px,min(70vw,250px,calc(100dvh - 400px)),250px);aspect-ratio:1;margin:0 auto;background:var(--paper);border:2px solid var(--rule);border-radius:4px;display:block}
+.wr .gl{stroke:var(--rule);stroke-width:.4;stroke-dasharray:2 2;opacity:.7}
+.wr .gh path{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.wr .in path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wr .in path.now{stroke:var(--seal)}
+.wr .nu text{font:600 6.5px "Zen Kaku Gothic New",sans-serif;fill:var(--seal);opacity:0;transition:opacity .2s}
+.wr .nu text.on{opacity:1}
+.wctl{display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.wctl button{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.wctl button.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.wctl output{min-width:84px;font-size:14px;color:var(--mute)}
+.sc{display:inline-block;background:color-mix(in srgb,var(--seal) 14%,var(--paper));color:var(--ink);border-radius:20px;padding:2px 12px;font-size:14px;font-weight:700;margin:6px 0 10px}
+.link{background:none;border:0;color:var(--seal);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.note{font-size:13px;color:var(--mute);margin-top:28px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  .wide{display:none}
+  .ico{width:38px;height:38px;border-radius:10px}
+  .tools{flex-wrap:nowrap;gap:6px}
+  h1{gap:8px;font-size:21px}
+  #range button{padding:0 8px}
+  .seg button{min-height:40px;padding:0 10px;font-size:14.5px}
+  .bar{margin:4px 0 10px}
+  #tabs,#qmode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #qmode button{font-size:13px;line-height:1.15;padding:3px 4px}
+  .prog{flex-basis:100%;display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .prog .track{flex:1;margin:0;order:2}
+  .mean{font-size:21px;margin-bottom:4px}
+  .rd{gap:6px 12px;font-size:16px}
+  .rg small{font-size:13px}
+  .say{width:36px;height:36px}
+  .btn{min-height:50px}
+  .opt{min-height:54px;font-size:16px}
+  .opt.big{font-size:30px}
+  .score{font-size:14px;line-height:1.5}
+  .rank{right:-6px;top:-10px}
+  dialog{padding:14px}
+}
+@media(prefers-reduced-motion:no-preference){.sq.flip{animation:fl .35s ease}@keyframes fl{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="seal">漢</span><span>Kanji<span class="wide"> Trainer</span></span></h1>
+  <div class="tools">
+    <div class="seg" id="range" aria-label="How many kanji">
+      <button data-n="50"><span class="wide">Top </span>50</button><button data-n="100"><span class="wide">Top </span>100</button><button data-n="200"><span class="wide">Top </span>200</button>
+    </div>
+    <button class="ico" id="snd" aria-label="Sound on/off" title="Sound on/off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndOn" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="sndOff" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <button class="ico" id="pal" aria-label="Colour scheme" title="Colour scheme" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.5-1.8-1.5-3.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button>
+  </div>
+</header>
+<div class="panel" id="palPanel" hidden><div class="in" id="schemes"></div></div>
+<main>
+  <div class="bar">
+    <div class="seg" id="tabs" role="tablist">
+      <button data-v="learn">Flashcards</button><button data-v="quiz">Quiz</button><button data-v="browse">Browse</button>
+    </div>
+    <div class="prog"><span id="progTxt"></span><div class="track"><i id="progBar"></i></div></div>
+  </div>
+
+  <section id="learn" class="stage">
+    <div class="sq" id="card" tabindex="0" aria-label="Flashcard, tap to reveal"><span class="rank" id="cRank"></span><span class="k" id="cK"></span><span class="hint" id="cHint">Tap to reveal</span><button class="wbtn" id="cWrite" hidden></button></div>
+    <div class="info" id="cInfo"></div>
+    <div class="acts" id="cActs"></div>
+  </section>
+
+  <section id="quiz" class="stage" hidden>
+    <div class="seg" id="qmode">
+      <button data-m="meaning">Kanji → meaning</button><button data-m="kanji">Meaning → kanji</button><button data-m="reading">Kanji → reading</button>
+    </div>
+    <div class="sq" id="qcard" style="cursor:default"><span class="rank" id="qRank"></span><span class="k" id="qK"></span></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="score" id="qScore"></div>
+  </section>
+
+  <section id="browse" hidden>
+    <div class="legend"><span><i style="background:var(--paper);border:1px solid var(--line)"></i>New</span><span><i class="l1"></i>Seen</span><span><i class="l2"></i>Learning</span><span><i class="l3"></i>Familiar</span><span><i class="l4"></i>Mastered</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="acts" style="margin:22px auto 0"><button class="btn" id="reset">Reset progress</button></div>
+  <p class="note">The 200 most frequently used kanji. Order follows newspaper frequency counts (Mainichi corpus, as in KANJIDIC). Readings: katakana = on'yomi, hiragana = kun'yomi. Progress is saved in this browser.<br>Stroke order data: <a href="https://kanjivg.tagaini.net/" style="color:inherit">KanjiVG</a> © Ulrich Apel, CC BY-SA 3.0.</p>
+  </section>
+
+</main>
+
+<dialog id="dlg" aria-label="Kanji details"><svg class="wr" id="wr" viewBox="0 0 109 109" role="img"></svg>
+<div class="wctl"><button id="wBack" aria-label="Previous stroke">‹</button><button class="pri" id="wPlay">Play</button><button id="wNext" aria-label="Next stroke">›</button><output id="wPos"></output></div>
+<div id="dBody"></div><div class="acts" style="margin-top:18px"><button class="btn pri" id="dClose">Close</button></div></dialog>
+
+<script src="strokes.js"></script>
+<script>
+{
+const RAW=`日|ニチ ジツ|ひ か|day; sun; Japan
+一|イチ イツ|ひと(つ)|one
+国|コク|くに|country
+会|カイ エ|あ(う)|meeting; meet
+人|ジン ニン|ひと|person
+年|ネン|とし|year
+大|ダイ タイ|おお(きい)|big; large
+十|ジュウ|とお|ten
+二|ニ|ふた(つ)|two
+本|ホン|もと|book; origin; main
+中|チュウ|なか|middle; inside
+長|チョウ|なが(い)|long; leader
+出|シュツ|で(る) だ(す)|exit; go out
+三|サン|みっ(つ)|three
+同|ドウ|おな(じ)|same
+時|ジ|とき|time; hour
+政|セイ ショウ|まつりごと|politics; government
+事|ジ|こと|matter; thing
+自|ジ シ|みずか(ら)|oneself
+行|コウ ギョウ|い(く) おこな(う)|go; conduct
+社|シャ|やしろ|company; shrine
+見|ケン|み(る)|see; look
+月|ゲツ ガツ|つき|month; moon
+分|ブン フン ブ|わ(ける)|part; minute; divide
+議|ギ||deliberation; discussion
+後|ゴ コウ|あと うし(ろ)|after; behind
+前|ゼン|まえ|before; front
+民|ミン|たみ|people; nation
+生|セイ ショウ|い(きる) う(まれる) なま|life; birth; raw
+連|レン|つ(れる)|take along; link
+五|ゴ|いつ(つ)|five
+発|ハツ ホツ||departure; emit
+間|カン ケン|あいだ ま|interval; between
+対|タイ ツイ||opposite; versus
+上|ジョウ|うえ あ(げる)|up; above
+部|ブ||section; department
+東|トウ|ひがし|east
+者|シャ|もの|someone; person
+党|トウ||party; faction
+地|チ ジ||ground; earth
+合|ゴウ ガッ|あ(う)|fit; join
+市|シ|いち|city; market
+業|ギョウ ゴウ|わざ|business; vocation
+内|ナイ|うち|inside; within
+相|ソウ ショウ|あい|mutual; minister
+方|ホウ|かた|direction; way
+四|シ|よ(つ) よん|four
+定|テイ ジョウ|さだ(める)|fix; determine
+今|コン キン|いま|now
+回|カイ|まわ(る)|times; revolve
+新|シン|あたら(しい)|new
+場|ジョウ|ば|place
+金|キン コン|かね|gold; money
+員|イン||member
+九|キュウ ク|ここの(つ)|nine
+入|ニュウ|はい(る) い(れる)|enter
+選|セン|えら(ぶ)|choose; elect
+立|リツ|た(つ)|stand
+開|カイ|ひら(く) あ(ける)|open
+手|シュ|て|hand
+米|ベイ マイ|こめ|rice; America
+力|リョク リキ|ちから|power; strength
+学|ガク|まな(ぶ)|study; learning
+問|モン|と(う)|question
+高|コウ|たか(い)|high; expensive
+代|ダイ タイ|か(わる) よ|generation; substitute; fee
+明|メイ ミョウ|あか(るい)|bright; clear
+実|ジツ|み みの(る)|reality; fruit
+円|エン|まる(い)|yen; circle
+関|カン|せき|connection; barrier
+決|ケツ|き(める)|decide
+子|シ ス|こ|child
+動|ドウ|うご(く)|move
+京|キョウ ケイ||capital
+全|ゼン|まった(く) すべ(て)|whole; all
+目|モク|め|eye
+表|ヒョウ|おもて あらわ(す)|surface; express; table
+戦|セン|たたか(う) いくさ|war; battle
+経|ケイ キョウ|へ(る)|pass through; manage
+通|ツウ|とお(る) かよ(う)|pass; commute
+外|ガイ ゲ|そと ほか|outside
+最|サイ|もっと(も)|most
+言|ゲン ゴン|い(う) こと|say; word
+氏|シ|うじ|Mr.; family name
+現|ゲン|あらわ(れる)|present; appear
+理|リ||reason; logic
+調|チョウ|しら(べる)|investigate; tune
+体|タイ テイ|からだ|body
+化|カ ケ|ば(ける)|change; -ization
+田|デン|た|rice field
+当|トウ|あ(たる)|hit; appropriate
+八|ハチ|や(っつ)|eight
+六|ロク|む(っつ)|six
+約|ヤク||promise; approximately
+主|シュ|ぬし おも|master; main
+題|ダイ||topic; title
+下|カ ゲ|した さ(げる)|below; down
+首|シュ|くび|neck; head
+意|イ||idea; mind
+法|ホウ||law; method
+不|フ ブ||not; un-
+来|ライ|く(る)|come
+作|サク サ|つく(る)|make
+性|セイ ショウ||nature; gender
+的|テキ|まと|target; -like
+要|ヨウ|い(る)|need; essential
+用|ヨウ|もち(いる)|use
+制|セイ||system; control
+治|ジ チ|おさ(める) なお(る)|govern; cure
+度|ド タク|たび|degree; times
+務|ム|つと(める)|duty; task
+強|キョウ ゴウ|つよ(い)|strong
+気|キ ケ||spirit; air
+小|ショウ|ちい(さい) こ|small
+七|シチ|なな(つ)|seven
+成|セイ ジョウ|な(る)|become
+期|キ ゴ||period; term
+公|コウ|おおやけ|public
+持|ジ|も(つ)|hold; have
+野|ヤ|の|field; plain
+協|キョウ||cooperation
+取|シュ|と(る)|take
+都|ト ツ|みやこ|metropolis
+和|ワ オ|やわ(らぐ)|harmony; Japanese
+統|トウ|す(べる)|unite; govern
+以|イ|もっ(て)|by means of; since
+機|キ|はた|machine; opportunity
+平|ヘイ ビョウ|たい(ら) ひら|flat; peace
+総|ソウ|すべ(て)|total; general
+加|カ|くわ(える)|add
+山|サン|やま|mountain
+思|シ|おも(う)|think
+家|カ ケ|いえ や|house; family
+話|ワ|はな(す) はなし|talk; story
+世|セイ セ|よ|world; generation
+受|ジュ|う(ける)|receive
+区|ク||ward; district
+領|リョウ||territory; govern
+多|タ|おお(い)|many
+県|ケン||prefecture
+続|ゾク|つづ(く)|continue
+進|シン|すす(む)|advance
+正|セイ ショウ|ただ(しい) まさ|correct; just
+安|アン|やす(い)|safe; cheap
+設|セツ|もう(ける)|establish
+保|ホ|たも(つ)|protect; keep
+改|カイ|あらた(める)|reform; renew
+数|スウ|かず かぞ(える)|number; count
+記|キ|しる(す)|record; write down
+院|イン||institution; temple
+女|ジョ ニョ|おんな|woman
+初|ショ|はじ(め) はつ|first; beginning
+北|ホク|きた|north
+午|ゴ|うま|noon
+指|シ|ゆび さ(す)|finger; point
+権|ケン ゴン||authority; rights
+心|シン|こころ|heart; mind
+界|カイ||world; boundary
+支|シ|ささ(える)|support; branch
+第|ダイ||ordinal prefix; No.
+産|サン|う(む)|produce; give birth
+結|ケツ|むす(ぶ)|tie; bind
+百|ヒャク|もも|hundred
+派|ハ||faction; sect
+点|テン||point; dot
+教|キョウ|おし(える)|teach
+報|ホウ|むく(いる)|report; reward
+済|サイ|す(む)|finish; settle
+書|ショ|か(く)|write
+府|フ||government office
+活|カツ|い(きる)|lively; activity
+原|ゲン|はら|origin; field
+先|セン|さき|ahead; previous
+共|キョウ|とも|together
+得|トク|え(る)|gain; obtain
+解|カイ ゲ|と(く)|solve; explain
+名|メイ ミョウ|な|name
+交|コウ|ま(じわる)|mix; exchange
+資|シ||resources; capital
+予|ヨ|あらかじ(め)|beforehand
+川|セン|かわ|river
+向|コウ|む(く)|face toward
+際|サイ|きわ|occasion; edge
+査|サ||investigate
+勝|ショウ|か(つ)|win
+面|メン|おも つら|face; surface; mask
+委|イ|ゆだ(ねる)|entrust; committee
+告|コク|つ(げる)|announce; inform
+軍|グン||army; military
+文|ブン モン|ふみ|sentence; writing
+反|ハン タン|そ(る)|anti-; oppose
+元|ゲン ガン|もと|origin; former
+重|ジュウ チョウ|おも(い) かさ(ねる)|heavy; pile up
+近|キン|ちか(い)|near
+千|セン|ち|thousand
+考|コウ|かんが(える)|consider; think
+判|ハン バン|わか(る)|judgment; seal
+認|ニン|みと(める)|recognize; approve
+画|ガ カク||picture; stroke
+海|カイ|うみ|sea`;
+const K=RAW.split('\n').map((l,i)=>{const[k,on,kun,m]=l.split('|');return{k,on,kun,m:m.replace(/;/g,','),r:i+1}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={n:50,view:'learn',qm:'meaning',box:{},sound:true,scheme:'sora'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('kanjiTrainer')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kanjiTrainer',JSON.stringify(st))}catch(e){}};
+if(!st.skyDefault){st.scheme='sora';st.skyDefault=true;save()}
+if(!st.mwDefault){st.scheme='mooswald';st.mwDefault=true;save()}
+const pool=()=>K.slice(0,st.n);
+
+/* Sound — short synthesized chimes */
+let actx=null;
+const SND={tap:[[784,.09]],ok:[[880,.11],[1175,.11],[1568,.26]],bad:[[392,.16,'triangle'],[294,.3,'triangle']]};
+function beep(name){
+  if(!st.sound)return;
+  try{
+    actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    let t=actx.currentTime+.01;
+    for(const[f,d,type]of SND[name]){
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type||'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.03);t+=d*.7;
+    }
+  }catch(e){}
+}
+function renderSound(){$('snd').setAttribute('aria-pressed',st.sound);$('sndOn').style.display=st.sound?'':'none';$('sndOff').style.display=st.sound?'none':''}
+$('snd').addEventListener('click',()=>{st.sound=!st.sound;save();renderSound();beep('tap')});
+
+/* Colour schemes */
+const SCHEMES=[['mooswald','Mooswald','#fbf6e8','#2f5d3a','#c9452f'],['sora','Sky','#e3f1fa','#1f73c7','#12324f'],['sakura','Sakura','#fff1f4','#e0507f','#3a1f2c'],['matcha','Matcha','#f0f5e8','#5b8c2a','#1f2b17'],['ai','Indigo','#edf2fb','#2f5bd3','#14213d'],['yuzu','Yuzu','#fff6e6','#ec7a12','#3b2508'],['yoru','Night','#1b1430','#ff6f91','#f1eaff'],['sumi','Sumi ink','#f7f4ec','#c8321f','#1d1b16']];
+function renderSchemes(){
+  document.documentElement.dataset.scheme=st.scheme;
+  $('schemes').innerHTML=SCHEMES.map(([id,name,a,b,c])=>`<button class="sw" data-s="${id}" aria-pressed="${st.scheme===id}"><span class="dots"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i></span>${name}</button>`).join('');
+}
+$('pal').addEventListener('click',()=>{const open=$('palPanel').hidden;$('palPanel').hidden=!open;$('pal').setAttribute('aria-expanded',open)});
+$('schemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.scheme=b.dataset.s;save();renderSchemes();beep('tap')});
+const box=k=>st.box[k]||0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Romaji (Hepburn, long vowels written out) */
+const HK='あいうえおかきくけこがぎぐげごさしすせそざじずぜぞたちつてとだぢづでどなにぬねのはひふへほばびぶべぼぱぴぷぺぽまみむめもやゆよらりるれろわをん';
+const HR='a i u e o ka ki ku ke ko ga gi gu ge go sa shi su se so za ji zu ze zo ta chi tsu te to da ji zu de do na ni nu ne no ha hi fu he ho ba bi bu be bo pa pi pu pe po ma mi mu me mo ya yu yo ra ri ru re ro wa o n'.split(' ');
+const SM={'ゃ':'a','ゅ':'u','ょ':'o'};
+function toRoma(str){
+  const h=[...str].map(ch=>{const c=ch.charCodeAt(0);return c>=0x30a1&&c<=0x30f6?String.fromCharCode(c-0x60):ch});
+  let out='',dbl=false;
+  for(const ch of h){
+    if(ch==='っ'){dbl=true;continue}
+    if(SM[ch]){out=out.replace(/(sh|ch|j)i$/,'$1').replace(/i$/,'y')+SM[ch];continue}
+    const i=HK.indexOf(ch);let r=i>=0?HR[i]:ch;
+    if(dbl&&i>=0){r=(r.startsWith('ch')?'t':r[0])+r;dbl=false}
+    out+=r;
+  }
+  return dbl?out+'t':out;
+}
+const romaOf=s=>s.split(' ').map(toRoma).join(', ');
+
+/* Pronunciation via the device's Japanese voice */
+const canSpeak='speechSynthesis' in window;
+let jaVoice=null,warned=false;
+const loadV=()=>{try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
+if(canSpeak){loadV();try{speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function say(text){
+  if(!canSpeak)return;
+  try{
+    loadV();
+    if(!jaVoice&&!warned){warned=true;toast('No Japanese voice found on this device. Add one in your system’s speech settings.')}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/[()]/g,'').split(' ').join('、'));
+    u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=.8;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const sayBtn=(s,label)=>canSpeak?`<button class="say" data-say="${esc(s)}" aria-label="Play ${label}">${SPK}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b){e.stopPropagation();say(b.dataset.say)}},true);
+const grp=(lab,s)=>s?`<div class="rg"><b>${lab}</b><span><span class="jp">${esc(s.replace(/ /g,'、'))}</span><small>${esc(romaOf(s))}</small></span>${sayBtn(s,lab+' reading')}</div>`:'';
+const readHTML=c=>`<div class="rd">${grp('on',c.on)}${grp('kun',c.kun)}</div>`;
+
+function progress(){
+  const p=pool(),m=p.filter(c=>box(c.k)>=4).length,s=p.filter(c=>box(c.k)>0).length;
+  $('progTxt').textContent=`${m} of ${p.length} mastered · ${s} started`;
+  $('progBar').style.width=(m/p.length*100)+'%';
+}
+
+/* Flashcards — Leitner boxes 0–4 */
+let cur=null,recent=[],shown=false;
+function nextCard(){
+  const p=pool().filter(c=>!recent.includes(c.k));
+  const minBox=Math.min(...p.map(c=>box(c.k)));
+  const cands=p.filter(c=>box(c.k)<=minBox+1).sort((a,b)=>box(a.k)-box(b.k)||a.r-b.r).slice(0,6);
+  cur=cands[Math.random()*cands.length|0];
+  recent.push(cur.k);if(recent.length>Math.min(5,st.n-6))recent.shift();
+  shown=false;renderCard(true);
+}
+function renderCard(anim){
+  $('cK').textContent=cur.k;$('cRank').textContent='#'+cur.r;
+  $('cHint').hidden=shown;
+  const n=strokesOf(cur).length;$('cWrite').hidden=!shown;
+  $('cWrite').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>${n} stroke${n>1?'s':''} · How to write`;
+  if(anim){const c=$('card');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}
+  $('cInfo').innerHTML=shown?`<p class="mean">${esc(cur.m)}</p>${readHTML(cur)}`:`<p class="sub">Recall the meaning and a reading, then reveal.</p>`;
+  $('cActs').innerHTML=shown?`<button class="btn no" data-a="0">Didn’t know</button><button class="btn yes" data-a="1">Knew it</button>`:`<button class="btn pri" data-a="show">Reveal</button>`;
+}
+function answer(ok){
+  st.box[cur.k]=ok?Math.min(4,box(cur.k)+1):1;
+  beep(ok?'ok':'bad');save();progress();nextCard();
+}
+$('card').addEventListener('click',()=>{if(!shown){shown=true;beep('tap');renderCard(false)}});
+$('card').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('card').click()}});
+$('cWrite').addEventListener('click',e=>{e.stopPropagation();beep('tap');openDetail(cur)});
+$('cActs').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='show'){shown=true;beep('tap');renderCard(false)}else if(a)answer(a==='1')});
+document.addEventListener('keydown',e=>{
+  if(st.view!=='learn'||document.querySelector('dialog[open]'))return;
+  if(e.key==='ArrowRight'&&shown)answer(true);else if(e.key==='ArrowLeft'&&shown)answer(false);
+});
+
+/* Quiz */
+let q=null,qs={right:0,total:0,streak:0};
+const firstReading=c=>(c.on||c.kun).split(' ')[0];
+const ansOf=c=>st.qm==='meaning'?c.m:st.qm==='kanji'?c.k:firstReading(c);
+function nextQ(){
+  const p=pool();
+  const weighted=p.flatMap(c=>Array(5-box(c.k)).fill(c));
+  const c=weighted[Math.random()*weighted.length|0];
+  const right=ansOf(c),opts=[right],seen=new Set([right]);
+  for(const d of shuffle(p.slice())){if(opts.length>=4)break;const a=ansOf(d);if(!seen.has(a)){seen.add(a);opts.push(a)}}
+  q={c,right,opts:shuffle(opts),done:false};renderQ();
+}
+function renderQ(){
+  const c=q.c,k=$('qK');
+  $('qRank').textContent='#'+c.r;
+  if(st.qm==='kanji'){k.textContent=c.m;k.className='k txt'}else{k.textContent=c.k;k.className='k'}
+  $('qOpts').innerHTML=q.opts.map((o,i)=>`<button class="opt${st.qm==='kanji'?' big':''}${st.qm==='reading'?' jp':''}" data-i="${i}">${esc(o)}</button>`).join('');
+  $('qScore').innerHTML=qs.total?`<b>${qs.right}/${qs.total}</b> correct · streak ${qs.streak}`:'Pick the right answer';
+}
+$('qOpts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||q.done)return;q.done=true;
+  const ok=q.opts[+b.dataset.i]===q.right;
+  [...$('qOpts').children].forEach((x,i)=>{if(q.opts[i]===q.right)x.classList.add('ok')});
+  if(!ok)b.classList.add('wrong');
+  beep(ok?'ok':'bad');
+  qs.total++;if(ok){qs.right++;qs.streak++}else qs.streak=0;
+  st.box[q.c.k]=ok?Math.min(4,box(q.c.k)+1):1;save();progress();
+  $('qScore').innerHTML=`<b>${qs.right}/${qs.total}</b> correct · streak ${qs.streak}<br><span class="jp">${esc(q.c.k)}</span> — ${esc(q.c.m)} · <span class="jp">${esc([q.c.on,q.c.kun].filter(Boolean).join(' ').replace(/ /g,'、'))}</span> (${esc(romaOf([q.c.on,q.c.kun].filter(Boolean).join(' ')))}) ${sayBtn([q.c.on,q.c.kun].filter(Boolean).join(' '),'readings')}`;
+  setTimeout(nextQ,ok?900:2200);
+});
+
+/* Browse */
+function renderGrid(){
+  $('grid').innerHTML=pool().map(c=>`<button class="cell l${box(c.k)}" data-k="${esc(c.k)}" aria-label="${esc(c.k)} ${esc(c.m)}"><small>${c.r}</small>${esc(c.k)}</button>`).join('');
+}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(b)openDetail(K.find(x=>x.k===b.dataset.k));
+});
+
+/* Stroke order writer (KanjiVG) */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W={c:null,n:0,timer:null,paths:[],nums:[]};
+function openDetail(c){
+  const S=strokesOf(c);
+  wStop();W={c,n:0,timer:null,paths:[],nums:[]};
+  if(!$('dlg').open)$('dlg').showModal();
+  const g=`<line class="gl" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="gl" x1="0" y1="54.5" x2="109" y2="54.5"/>`;
+  $('wr').setAttribute('aria-label',`Stroke order of ${c.k}`);
+  $('wr').innerHTML=g+`<g class="gh">${S.map(s=>`<path d="${esc(s[0])}"/>`).join('')}</g><g class="in">${S.map(s=>`<path d="${esc(s[0])}"/>`).join('')}</g><g class="nu">${S.map((s,i)=>`<text x="${+s[1]}" y="${+s[2]}">${i+1}</text>`).join('')}</g>`;
+  W.paths=[...$('wr').querySelectorAll('.in path')];W.nums=[...$('wr').querySelectorAll('.nu text')];
+  for(const p of W.paths){const L=p.getTotalLength()+1;p.dataset.l=L;p.style.strokeDasharray=L;p.style.strokeDashoffset=L}
+  $('dBody').innerHTML=`<span class="sc">${S.length} stroke${S.length>1?'s':''}</span><p class="sub" style="margin:0 0 6px">Rank #${c.r} · ${['New','Seen','Learning','Familiar','Mastered'][box(c.k)]}</p><p class="mean">${esc(c.m)}</p>${readHTML(c)}`;
+  wSet(0);
+  setTimeout(wPlay,350);
+}
+function strokesOf(c){return(window.STROKES&&window.STROKES[c.k])||[]}
+function wSet(n,animate){
+  W.n=n;
+  W.paths.forEach((p,i)=>{
+    const show=i<n,isNew=animate&&i===n-1;
+    p.classList.toggle('now',i===n-1);
+    p.style.transition='none';
+    if(isNew&&!reduce){
+      p.style.strokeDashoffset=p.dataset.l;p.getBoundingClientRect();
+      p.style.transition=`stroke-dashoffset ${Math.max(.25,p.dataset.l/90).toFixed(2)}s ease-in-out`;
+    }
+    p.style.strokeDashoffset=show?0:p.dataset.l;
+  });
+  W.nums.forEach((t,i)=>t.classList.toggle('on',i<n));
+  $('wPos').textContent=`Stroke ${n} / ${W.paths.length}`;
+  $('wPlay').textContent=W.timer?'Pause':n>=W.paths.length?'Replay':'Play';
+}
+function wStop(){clearTimeout(W.timer);W.timer=null;$('wPlay').textContent=W.n>=W.paths.length?'Replay':'Play'}
+function wPlay(){
+  if(W.timer){wStop();return}
+  if(W.n>=W.paths.length)wSet(0);
+  const step=()=>{
+    if(W.n>=W.paths.length){wStop();return}
+    const p=W.paths[W.n];
+    W.timer=setTimeout(step,reduce?600:Math.max(250,p.dataset.l/90*1000)+280);
+    wSet(W.n+1,true);
+  };
+  W.timer=1;step();
+}
+$('wPlay').addEventListener('click',()=>{beep('tap');wPlay()});
+$('wNext').addEventListener('click',()=>{wStop();if(W.n<W.paths.length){beep('tap');wSet(W.n+1,true)}});
+$('wBack').addEventListener('click',()=>{wStop();if(W.n>0){beep('tap');wSet(W.n-1)}});
+$('dlg').addEventListener('close',wStop);
+$('dClose').addEventListener('click',()=>$('dlg').close());
+let armed=false;
+$('reset').addEventListener('click',e=>{
+  if(!armed){armed=true;e.target.textContent='Tap again to confirm';setTimeout(()=>{armed=false;e.target.textContent='Reset progress'},3000);return}
+  st.box={};save();armed=false;e.target.textContent='Reset progress';renderGrid();progress();
+});
+
+/* Navigation */
+function setView(v){
+  st.view=v;save();
+  for(const s of['learn','quiz','browse'])$(s).hidden=s!==v;
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);
+  if(v==='browse')renderGrid();
+  if(v==='quiz')nextQ();
+}
+function setRange(n){
+  st.n=n;save();recent=[];
+  for(const b of $('range').children)b.setAttribute('aria-pressed',+b.dataset.n===n);
+  progress();nextCard();if(st.view==='quiz')nextQ();if(st.view==='browse')renderGrid();
+}
+function setQm(m){st.qm=m;save();for(const b of $('qmode').children)b.setAttribute('aria-pressed',b.dataset.m===m);qs={right:0,total:0,streak:0};nextQ()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRange(+b.dataset.n)});
+$('qmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setQm(b.dataset.m)});
+
+for(const b of $('qmode').children)b.setAttribute('aria-pressed',b.dataset.m===st.qm);
+renderSound();renderSchemes();
+setRange(st.n);setView(st.view);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
