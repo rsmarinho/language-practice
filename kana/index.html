@@ -145,6 +145,23 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .irr td.k{font-family:"Klee One",serif;font-size:21px;white-space:nowrap}
 .irr td b{white-space:nowrap}
 kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radius:6px;padding:1px 6px}
+/* flick keyboard */
+.flick{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;height:clamp(232px,37dvh,340px);touch-action:none;user-select:none;-webkit-user-select:none}
+.fk{background:var(--key);border:1.5px solid var(--keyline);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 27px/1 "Klee One",serif;touch-action:none;padding:0;transition:background .12s}
+.fk small{font:800 12px/1 "M PLUS Rounded 1c",sans-serif;color:var(--soft)}
+.fk.del{font:800 22px/1 "M PLUS Rounded 1c",sans-serif}
+.fk.mod{font:500 30px/1 "M PLUS Rounded 1c",system-ui,sans-serif}
+.fk.mod[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.fk.mod[aria-pressed=true] small{color:#fff}
+.fk.dim{opacity:.4}
+.fk.ro{font:800 23px/1 "M PLUS Rounded 1c",sans-serif}
+.fpop span.ro{font:800 21px "M PLUS Rounded 1c",sans-serif}
+.fpop span{flex-direction:column;gap:1px}.fpop span small{font:800 11px/1 "M PLUS Rounded 1c",sans-serif;opacity:.75}
+.fpop{position:absolute;display:grid;gap:4px;pointer-events:none;z-index:3}
+.fpop span{display:flex;align-items:center;justify-content:center;place-items:center;border-radius:12px;background:var(--paper);color:var(--sumi);font:600 26px "Klee One",serif;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.fpop span.on{background:var(--red);color:#fff}
+.fpop span.x{visibility:hidden}
+body.fl .pad.keys,body.fl .lblrow{display:none!important}
+body:not(.fl) .flick{display:none}
 </style>
 </head>
 <body>
@@ -184,6 +201,7 @@ kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radiu
       <div class="cons" id="cons"></div>
       <div class="vows" id="vows"></div>
     </div>
+    <div class="flick" id="flick" aria-label="Flick keyboard"></div>
   </div>
 
   <div class="stats">
@@ -194,7 +212,7 @@ kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radiu
     <div><strong id="stAvg">–</strong><span>Avg</span></div>
   </div>
   <div class="trouble" id="trouble"></div>
-  <p class="foot">Tap a consonant, then a vowel. Vowel-only cards: tap the vowel (or – first). ん is the “n” key. Keyboard works too: k then a, Enter to show.</p>
+  <p class="foot">Flick a row key: tap for a, swipe ← i, ↑ u, → e, ↓ o. Tap ? for help. Keyboard works too: k then a, Enter to show.</p>
 </div>
 
 <div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="rowsTitle">
@@ -208,6 +226,10 @@ kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radiu
       <button data-p="none">Clear</button>
     </div>
     <div class="rows" id="rows"></div>
+    <div class="sub" style="margin:16px 0 6px">Input</div>
+    <div class="presets" id="inMode" style="margin-bottom:0"><button data-i="flick">Flick keyboard</button><button data-i="buttons">Consonant + vowel</button></div>
+    <div class="sub" style="margin:12px 0 6px">Flick key labels</div>
+    <div class="presets" id="fkLab" style="margin-bottom:0"><button data-l="roma">Romaji</button><button data-l="both">Romaji + kana</button></div>
     <div class="sub" style="margin:16px 0 6px">Extra practice for missed kana</div>
     <div class="presets" id="boost" style="margin-bottom:4px"><button data-b="1">Off</button><button data-b="1.5">Gentle 1.5×</button><button data-b="2">Normal 2×</button><button data-b="3">Strong 3×</button></div>
     <p style="margin:0">A missed kana comes up this many times as often, easing back to normal after 2 correct answers in a row. Pressing Start clears the list.</p>
@@ -232,13 +254,14 @@ kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radiu
   <div class="sheet">
     <h2 id="helpTitle">How to play</h2>
     <ul>
-      <li>A kana appears. Tap its <b>consonant</b> on the left, then its <b>vowel</b> on the right. か = <b>k</b> + <b>a</b>.</li>
-      <li>Vowel-only kana (あいうえお): just tap the vowel. The <b>–</b> key is optional.</li>
-      <li>ん / ン has its own <b>n ん</b> key under the vowels.</li>
-      <li><b>Clear</b> undoes a wrong consonant. <b>Show</b> reveals the answer (counts as a miss).</li>
+      <li><b>Flick keyboard</b> (the default): each key is one row of the kana chart. Tap a key for its a-sound, or press and swipe <b>←</b> i, <b>↑</b> u, <b>→</b> e, <b>↓</b> o. し = さ swiped ←. A cross shows what you will get before you let go. Keys show romaji (ka, sa…); switch to romaji + kana in Rows.</li>
+      <li>Voiced kana: tap <b>゛</b> first (once for が ざ だ ば, twice for ぱ), then flick. The keys switch to the voiced row. <b>⌫</b> cancels it.</li>
+      <li>を and ん are on the わ key: swipe ← for を, ↑ for ん.</li>
+      <li><b>Consonant + vowel</b> buttons (switch in Rows): tap the consonant on the left, then the vowel on the right. か = <b>k</b> + <b>a</b>. Vowel-only kana: just the vowel. ん has its own <b>n ん</b> key.</li>
+      <li><b>Clear</b> undoes a pending ゛ or consonant. <b>Show</b> reveals the answer (counts as a miss).</li>
     </ul>
     <h3>Kana that don’t sound like their buttons</h3>
-    <p style="margin:0 0 4px">The buttons follow the rows of the kana chart, so some kana are typed with their row letter even though they are spoken differently. The card shows the hint after you answer.</p>
+    <p style="margin:0 0 4px">Both inputs follow the rows of the kana chart, so some kana are typed with their row letter even though they are spoken differently. The card shows the hint after you answer.</p>
     <table class="irr"><thead><tr><th>Kana</th><th>Spoken</th><th>Buttons</th></tr></thead><tbody id="irrBody"></tbody></table>
     <h3>Scores</h3>
     <ul>
@@ -249,7 +272,7 @@ kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radiu
     <h3>Settings</h3>
     <ul>
       <li><b>あ / ア</b> switches between hiragana and katakana.</li>
-      <li><b>Rows</b>: choose which rows to practise, the practice boost, vibration and speech. Start resets the scores.</li>
+      <li><b>Rows</b>: choose which rows to practise, the input (flick or buttons), flick key labels (romaji or romaji + kana), the practice boost, vibration and speech. Start resets the scores.</li>
       <li>The palette button changes the colour scheme.</li>
     </ul>
     <h3>Keyboard</h3>
@@ -276,7 +299,7 @@ const BASIC=['-','k','s','t','n','h','m','y','r','w','nn'],VOICED=['g','z','d','
 const CONS=['-','k','s','t','n','h','m','y','r','w','g','z','d','b','p'];
 const $=id=>document.getElementById(id);
 
-let st={mode:'h',sel:BASIC.slice(),speak:false,color:'sora',vibKey:true,vibBad:true,boost:2,lvl:{}};
+let st={mode:'h',sel:BASIC.slice(),speak:false,color:'sora',vibKey:true,vibBad:true,boost:2,lvl:{},input:'flick',fkLabel:'roma'};
 try{const s=JSON.parse(localStorage.getItem('kana-drill')||'null');if(s&&Array.isArray(s.sel)&&s.sel.length)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('kana-drill',JSON.stringify(st))}catch(e){}};
 
@@ -309,13 +332,14 @@ function pick(){
   return n;
 }
 function draw(){
-  cur=pick();cons=null;busy=false;
+  cur=pick();cons=null;fmod=0;busy=false;if(st.input==='flick')paintFlick();
   const c=$('card');c.className='card';void c.offsetWidth;c.classList.add('pop');
   $('kana').textContent=cur.k;$('romaji').textContent='';
   $('count').textContent=pool().length+' cards';
   paintSlot(null);paintKeys();t0=performance.now();
 }
 function paintSlot(v){
+  if(st.input==='flick'){$('sc').textContent=fmod===1?'゛':fmod===2?'゜':'–';$('sc').classList.toggle('f',!!fmod);$('sv').textContent=v||'?';$('sv').classList.toggle('f',!!v);return}
   $('sc').textContent=cons||'?';$('sc').classList.toggle('f',!!cons);
   $('sv').textContent=v||'?';$('sv').classList.toggle('f',!!v);
 }
@@ -335,10 +359,10 @@ function finish(ok,revealed){
   const card=$('card');card.classList.remove('pop');void card.offsetWidth;
   const parts=cur.v==='n'?'n':(cur.c==='-'?cur.v:cur.c+' + '+cur.v);
   if(ok){const L=lvlOf(cur);if(L>1)st.lvl[cur.k]=L-1;else delete st.lvl[cur.k];save();
-    score++;streak++;best=Math.max(best,streak);card.classList.add('ok','pop');$('romaji').textContent=cur.r+(isIrr(cur)?'  =  '+parts:'')+tl}
+    score++;streak++;best=Math.max(best,streak);card.classList.add('ok','pop');$('romaji').textContent=cur.r+(isIrr(cur)&&st.input!=='flick'?'  =  '+parts:'')+tl}
   else{badBuzz();
     streak=0;st.lvl[cur.k]=2;save();card.classList.add('bad','shake');
-    $('romaji').textContent=cur.r+'  ('+parts+')'+tl;
+    $('romaji').textContent=cur.r+'  ('+(st.input==='flick'?flickHint(cur.k):parts)+')'+tl;
     retry=retry.filter(r=>r.c.k!==cur.k);retry.push({c:cur,due:drawN+3});}
   paintStats();say(cur.k);
   setTimeout(draw,ok?650:1700);
@@ -369,7 +393,7 @@ $('cons').innerHTML=CONS.map(c=>`<button class="key" data-c="${c}" aria-pressed=
 $('vows').innerHTML=V.map(v=>`<button class="key" data-v="${v}">${v}</button>`).join('')+`<button class="key nn" data-v="n" aria-label="n (ん)">n ん</button>`;
 $('cons').addEventListener('click',e=>{const b=e.target.closest('.key');if(!b||busy)return;buzz();cons=cons===b.dataset.c?null:b.dataset.c;paintSlot(null);paintKeys()});
 $('vows').addEventListener('click',e=>{const b=e.target.closest('.key');if(b&&!busy){buzz();answer(b.dataset.v)}});
-$('clear').addEventListener('click',()=>{if(busy)return;buzz();cons=null;paintSlot(null);paintKeys()});
+$('clear').addEventListener('click',()=>{if(busy)return;buzz();cons=null;fmod=0;if(st.input==='flick')paintFlick();paintSlot(null);paintKeys()});
 $('reveal').addEventListener('click',()=>{if(!busy&&cur){buzz();finish(false,true)}});
 document.addEventListener('keydown',e=>{
   if($('veil').classList.contains('open')){if(e.key==='Escape')closeRows();return}
@@ -384,6 +408,67 @@ document.addEventListener('keydown',e=>{
   if(k==='n'&&cons==='n'){answer('n');return}
   if(k==='-'||k===' '||CONS.includes(k)){e.preventDefault();if(busy)return;cons=k===' '?'-':k;paintSlot(null);paintKeys()}
 });
+
+/* flick keyboard: one key per chart row; tap = a, swipe left/up/right/down = i/u/e/o */
+const FK=['-','k','s','t','n','h','m','y','r','MOD','w','DEL'];
+const VOI={k:'g',s:'z',t:'d',h:'b'},HAN={h:'p'},DIRS=['tap','←','↑','→','↓'];
+let fmod=0,fact=null;
+const ROMA=Object.fromEntries(R.flatMap(r=>[1,2].flatMap(mi=>rowCards(r,mi).map(c=>[c.k,c.r]))));
+function rowStr(id){const mi=st.mode==='h'?1:2;
+  if(id==='w'){const r=R.find(x=>x[0]==='w'),n=R.find(x=>x[0]==='nn');return[r[mi][0],r[mi][4],n[mi],'','']}
+  return[...R.find(x=>x[0]===id)[mi]].map(c=>c==='・'?'':c)}
+function modRow(id,m){const t=m===1?VOI[id]:m===2?HAN[id]:null;return t?rowStr(t):null}
+function keyRow(id){return(fmod&&modRow(id,fmod))||rowStr(id)}
+function paintFlick(){
+  $('flick').innerHTML=FK.map(id=>{
+    if(id==='MOD')return`<button class="fk mod" data-k="MOD" aria-pressed="${fmod>0}" aria-label="Voiced mark">${fmod===2?'◌゚':'◌゙'}<small>${fmod===2?'p':fmod===1?'g z d b':'voiced'}</small></button>`;
+    if(id==='DEL')return`<button class="fk del" data-k="DEL" aria-label="Clear voiced mark">⌫</button>`;
+    const vr=fmod?modRow(id,fmod):null,ch=(vr||rowStr(id))[0],ro=ROMA[ch];
+    return st.fkLabel==='both'
+      ?`<button class="fk${fmod&&!vr?' dim':''}" data-k="${id}" aria-label="${ro}">${ch}<small>${ro}</small></button>`
+      :`<button class="fk ro${fmod&&!vr?' dim':''}" data-k="${id}" aria-label="${ro}">${ro}</button>`}).join('');
+}
+function flickHint(k){
+  for(const id of FK){if(id==='MOD'||id==='DEL')continue;
+    for(const m of[0,1,2]){const row=m?modRow(id,m):rowStr(id);if(!row)continue;const d=row.indexOf(k);
+      if(d>=0){const b=rowStr(id)[0];return(m?(m===1?'゛':'゜')+' then ':'')+(st.fkLabel==='both'?b:ROMA[b])+' '+DIRS[d]}}}
+  return''}
+function fDir(dx,dy){if(Math.hypot(dx,dy)<18)return 0;return Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?2:4)}
+function fPaint(){const p=fact.pop;p.innerHTML='';const POS={4:0,3:1,1:2,5:3,7:4};
+  for(let i=0;i<9;i++){const s=document.createElement('span'),v=POS[i];
+    if(v===undefined||!fact.chars[v])s.className='x';else{const c=fact.chars[v],ro=ROMA[c]||c;
+      if(st.fkLabel==='both'){s.textContent=c;const sm=document.createElement('small');sm.textContent=ro;s.appendChild(sm)}else{s.textContent=ro;s.className='ro'}
+      if(v===fact.d)s.classList.add('on')}p.appendChild(s)}}
+$('flick').addEventListener('pointerdown',e=>{const k=e.target.closest('.fk');if(!k||busy||!cur)return;e.preventDefault();buzz();
+  const id=k.dataset.k;
+  if(id==='MOD'){fmod=(fmod+1)%3;paintFlick();paintSlot(null);return}
+  if(id==='DEL'){fmod=0;paintFlick();paintSlot(null);return}
+  const fr=$('flick').getBoundingClientRect(),kr=k.getBoundingClientRect(),cell=Math.round(Math.min(60,Math.max(44,kr.height)));
+  const pop=document.createElement('div');pop.className='fpop';
+  pop.style.gridTemplateColumns=pop.style.gridTemplateRows=`repeat(3,${cell}px)`;
+  const W=cell*3+8;
+  pop.style.left=Math.max(-6,Math.min(fr.width-W+6,kr.left-fr.left+kr.width/2-W/2))+'px';
+  pop.style.top=(kr.top-fr.top+kr.height/2-W/2)+'px';
+  $('flick').appendChild(pop);
+  fact={chars:keyRow(id),x:e.clientX,y:e.clientY,d:0,pop};fPaint();
+  try{$('flick').setPointerCapture(e.pointerId)}catch(_){}
+});
+$('flick').addEventListener('pointermove',e=>{if(!fact)return;const d=fDir(e.clientX-fact.x,e.clientY-fact.y);if(d!==fact.d){fact.d=d;fPaint()}});
+function fEnd(commit){if(!fact)return;const c=fact.chars[fact.d];fact.pop.remove();fact=null;
+  if(!commit||!c||busy||!cur)return;
+  const ok=c===cur.k;fmod=0;paintFlick();paintSlot(c);finish(ok)}
+$('flick').addEventListener('pointerup',()=>fEnd(true));
+$('flick').addEventListener('pointercancel',()=>fEnd(false));
+function applyInput(){
+  document.body.classList.toggle('fl',st.input==='flick');
+  document.querySelectorAll('#inMode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i===st.input)));
+  fmod=0;cons=null;paintFlick();paintSlot(null);paintKeys();
+}
+$('inMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.input=b.dataset.i;save();applyInput()});
+function paintLab(){document.querySelectorAll('#fkLab button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===st.fkLabel)))}
+$('fkLab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fkLabel=b.dataset.l;save();paintLab();paintFlick()});
+if(st.fkLabel!=='both')st.fkLabel='roma';delete st.fkRoma;paintLab();
+applyInput();
 
 /* mode */
 function setMode(m){st.mode=m;save();
