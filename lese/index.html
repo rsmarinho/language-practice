@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesefutter · Deutsch &amp; 日本語</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lesefutter">
+<meta name="theme-color" content="#9fd3ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Klee+One:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, cosy, a little magical; hand-painted animated-film countryside.
+   IDEA: a storybook village (Mooswald) where four animal friends teach you German.
+   PICTURE: a painted hillside scene with the cast under drifting clouds; the story page below.
+   COLOUR and TYPE: sky blue to meadow green, cream paper, red-roof accent; night sky in dark mode. Kiwi Maru + Nunito + Literata.
+   LAYOUT: full-bleed sky and hills, a guide character with a speech bubble atop each view, one reading column. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6e8,#111a29);--ink:light-dark(#22301f,#ece6d4);--mute:light-dark(#66705c,#a3ab9e);--line:light-dark(#e3dcc6,#2a3650);--card:light-dark(#fffdf6,#182337);
+--sky1:light-dark(#9fd3ea,#0d1830);--sky2:light-dark(#e6f4ec,#2a3a5e);--cloud:light-dark(#ffffff,#33426a);--sun:light-dark(#fff3c4,#f3e7b0);
+--h1:light-dark(#b2d48c,#2c4838);--h2:light-dark(#5f9c55,#1d3a2b);--tree:light-dark(#4b8a48,#21452f);--roof:light-dark(#d4553b,#8e3b2e);--wall:light-dark(#f6ecd4,#c9bfa6);--win:light-dark(#79b0d0,#ffd36b);
+--pri:light-dark(#2f5d3a,#a7d08c);--onpri:light-dark(#fbf6e8,#10200f);--red:light-dark(#c9452f,#ff8a72);--yl:light-dark(#f7e39a,#5d5320);--y:#f4c95d;--hl:light-dark(#eef5dc,#1f2c44);--ok:light-dark(#2f6b3a,#9fd89a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+button:disabled{opacity:.55;cursor:default}
+.cover{background:linear-gradient(var(--sky1),var(--sky2) 78%);color:light-dark(#1d3346,#ece6d4);position:relative;overflow:hidden}
+.cover .in{max-width:680px;margin:0 auto;padding:22px max(5vw,16px) 0;position:relative;z-index:1}
+.cover h1{font:500 38px/1.05 "Kiwi Maru",Georgia,serif;margin:0}
+.cover p{margin:6px 0 0;font-size:15px;max-width:44ch;font-weight:600}
+.scene{display:block;width:100%;height:clamp(150px,30vw,240px);margin-top:-6px}
+.drift{animation:drift 40s linear infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+.night{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .night{display:inline}}
+:root[data-theme=dark] .night{display:inline}
+.meadow{background:var(--h2);color:#f6f1df}
+.meadow .in{max-width:680px;margin:0 auto;padding:4px max(5vw,16px) 14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;font-weight:600}
+.stats b{font:500 24px/1 "Kiwi Maru",serif;display:block}
+.sync{font-size:12px;opacity:.8;margin-top:8px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav .in{max-width:680px;margin:0 auto;display:flex;gap:4px;padding:6px max(4vw,10px)}
+nav button{flex:1;border:0;background:none;font-weight:700;color:var(--mute);border-radius:12px}
+nav button[aria-selected=true]{color:var(--ink);background:var(--hl)}
+nav .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px}
+main{max-width:680px;margin:0 auto;padding:18px max(5vw,16px) 120px}
+h2{font:500 28px/1.15 "Kiwi Maru",Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+h3{font:500 20px/1.3 "Kiwi Maru",serif;margin:30px 0 10px}
+.guide{display:flex;gap:10px;align-items:flex-end;margin:4px 0 16px}
+.guide svg{width:72px;height:72px;flex:none}
+.bubble{background:var(--card);border:1.5px solid var(--line);border-radius:20px 20px 20px 6px;padding:10px 14px;font-size:15px;box-shadow:0 2px 0 var(--line)}
+.bubble b{font-family:"Kiwi Maru",serif;font-weight:500;display:block;font-size:14px;color:var(--pri)}
+.meta{color:var(--mute);font-size:14px;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px}
+.bar select{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:4px 12px;border-radius:19px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.page{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 var(--line)}
+.text{font:400 21px/1.75 Literata,Georgia,serif}
+.sen{position:relative;margin:0 -10px 4px;padding:6px 10px;border-radius:12px;transition:background .25s}
+.sen.on{background:var(--hl)}
+.sen .pt{display:none;font:15px/1.45 Nunito,sans-serif;color:var(--mute);margin-top:2px}
+.showpt .sen .pt,.sen.open .pt{display:block}
+.sen .tools{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}
+.sen .tools button{min-height:32px;min-width:36px;padding:0 6px;font:700 12px/1 Nunito;color:var(--mute);background:none;border:0}
+.w{cursor:pointer;border-radius:4px;padding:0 1px;-webkit-tap-highlight-color:transparent}
+.w.u{border-bottom:1.5px dotted var(--mute)}
+.w.l{background:linear-gradient(transparent 58%,var(--yl) 58%)}
+.w.n{border-bottom:2.5px solid var(--red)}
+.w.t{background:var(--y);color:#22301f}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:14px 0 0}
+.newwords{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.nw{font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:3px 9px;background:var(--card)}
+.nw b{color:var(--red)}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px}
+.done{color:var(--ok);font-weight:800}
+.lib{list-style:none;margin:0;padding:0}
+.lib li{border-top:1.5px solid var(--line)}
+.lib button{width:100%;text-align:left;border:0;background:none;display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-radius:0;font-weight:600}
+.lib small{color:var(--mute);white-space:nowrap}
+.note{font-size:14px;color:var(--mute)}
+.err{color:var(--red);font-size:15px}
+.field{display:flex;gap:8px;margin-top:10px}
+.field input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);font-size:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.card .lem{font:500 38px/1.1 "Kiwi Maru",Georgia,serif;margin:4px 0 12px}
+.card .ex{font:19px/1.6 Literata,Georgia,serif;text-align:left}
+.card .ex mark{background:var(--yl);color:inherit;padding:0 2px;border-radius:4px}
+.card .ans{border-top:1.5px dashed var(--line);margin-top:16px;padding-top:14px}
+.card .ans .tr{font:800 22px/1.3 Nunito;margin-bottom:6px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+.grades button{display:flex;flex-direction:column;align-items:center;padding:6px 4px;line-height:1.2}
+.grades small{color:var(--mute);font-size:12px;white-space:nowrap;font-weight:400}
+.band{border-top:1.5px solid var(--line);padding:12px 0}
+.band>button{width:100%;border:0;background:none;padding:4px 0;text-align:left;display:block}
+.band .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.band .top small{color:var(--mute);font-weight:400;white-space:nowrap}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin-top:8px}
+.meter i{display:block;height:100%}
+.meter .k{background:var(--pri)}.meter .lr{background:var(--y)}
+.words{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.wc{min-height:34px;padding:2px 9px;border-radius:10px;font-size:15px;font-weight:600}
+.wc.known{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.wc.learning{background:var(--yl);border-color:var(--y)}
+.lvl{display:grid;gap:10px;margin-top:14px}
+.lvl button{text-align:left;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.lvl svg{width:56px;height:56px;flex:none}
+.lvl small{display:block;color:var(--mute);font-weight:400}
+.cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cast div{display:flex;gap:8px;align-items:center;font-size:14px}
+.cast svg{width:48px;height:48px;flex:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;transform:translateY(110%);transition:transform .22s ease}
+.sheet.on{transform:none}
+.sheet .in{max-width:680px;margin:0 auto;background:var(--card);border:1.5px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:16px max(5vw,18px) calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.sheet .hd{display:flex;gap:12px;align-items:center}
+.sheet .hd svg{width:64px;height:64px;flex:none}
+.sheet .wd{font:500 28px/1.15 "Kiwi Maru",Georgia,serif}
+.sheet .gl{font-size:19px;font-weight:700;margin:2px 0}
+.sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:8px 16px 8px 8px;border-radius:18px;z-index:30;transition:transform .25s;max-width:92vw;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18);font-weight:600}
+.toast svg{width:44px;height:44px;flex:none}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.langsw{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.55);margin:12px 0 0;border:1.5px solid rgba(0,0,0,.06)}
+:root[data-theme=dark] .langsw{background:rgba(0,0,0,.3)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .langsw{background:rgba(0,0,0,.3)}}
+.langsw button{min-height:40px;border:0;background:none;border-radius:12px;padding:4px 14px;font-weight:800;color:inherit}
+.langsw button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.sc-ja{display:none}body[data-lang=ja] .sc-ja{display:inline}body[data-lang=ja] .sc-de{display:none}
+.text.ja{font:400 22px/2.15 "Klee One","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
+.text.ja .w{padding:0;white-space:nowrap}.text.ja.ro .w{margin-right:3px}
+ruby rt{font-size:.5em;color:var(--mute);font-weight:600}
+.ja{font-family:"Klee One","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}
+.rd{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+.card .lem.ja{font-family:"Klee One",sans-serif;font-weight:600}
+.card .ex.ja{font-size:20px;line-height:1.8}
+.wc small{display:block;font-size:11px;color:inherit;opacity:.7;font-weight:400;line-height:1}
+.nw small{color:var(--mute)}
+#t-kana{display:none}body[data-lang=ja] #t-kana{display:flex}
+rt.ro{font-family:Nunito,sans-serif;font-size:.48em;letter-spacing:0;font-weight:700}
+.text.ja.ro{line-height:2.3}
+.seg{background:var(--hl)!important;margin:0}
+.kq{padding:18px}
+.kbig{font:600 88px/1.1 "Klee One",sans-serif;margin:6px 0 12px}
+.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kopts button{font-size:22px;font-weight:800;min-height:54px}
+.kopts .right{background:var(--pri);color:var(--onpri);border-color:var(--pri);opacity:1}
+.kopts .wrong{background:var(--red);color:#fff;border-color:var(--red);opacity:1}
+.kgrid{display:grid;gap:6px}
+.krow{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));gap:5px;align-items:center}
+.krow.locked{opacity:.4}
+.kl{font-size:12px;color:var(--mute);font-weight:700}
+.kc{min-height:56px;padding:4px 0;font:600 24px/1 "Klee One",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.kc small{font:700 11px/1 Nunito,sans-serif;color:var(--mute)}
+.kc.ok{background:var(--hl);border-color:var(--pri)}
+@media(max-width:400px){.krow{grid-template-columns:48px repeat(5,minmax(0,1fr))}.kc{font-size:20px}}
+.chip.tag{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;border:1.5px solid var(--line);border-radius:16px;font-size:14px;font-weight:700;background:var(--bg)}
+.chip.tag.on{background:var(--y);border-color:var(--y);color:#22301f}
+.src{font-size:13px;color:var(--mute);margin:-6px 0 12px}.src a{color:var(--pri);font-weight:700}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}.btnlink:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.cefr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cefr button{padding:6px 4px;font-weight:800;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.cefr button small{font-size:11px;font-weight:600;color:var(--mute)}
+.cefr button[aria-checked=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.cefr button[aria-checked=true] small{color:inherit;opacity:.85}
+.lv{display:inline-block;padding:0 7px;border-radius:8px;background:var(--y);color:#22301f;font-weight:800;font-size:12px;line-height:20px}
+
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toprow .langsw{margin:0}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:15;border-bottom:0;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+nav .in{padding:4px 6px;gap:2px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px;min-height:54px;position:relative}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;min-width:18px;line-height:18px;font-size:11px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.sheet{z-index:25}
+.rbar{position:sticky;top:0;z-index:4;display:flex;gap:6px;align-items:center;padding:8px 0;margin:0 0 8px;background:var(--bg)}
+.rbar select{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 8px;font-size:15px}
+.rbar button{padding:8px 12px}
+.rbar button[aria-pressed=true]{background:var(--hl);border-color:var(--pri)}
+.meta a{color:var(--pri);font-weight:700}
+.nwd,.shelf,.lvd{margin:6px 0 10px}
+.nwd summary,.shelf summary,.lvd summary{cursor:pointer;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;color:var(--pri)}
+.shelf{border-top:1.5px solid var(--line);margin-top:18px;padding-top:4px}
+.endbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.legend{margin-top:6px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--hl);border-radius:16px;margin-bottom:14px}
+.seg2 button{border:0;background:none;font-weight:800;border-radius:12px}
+.seg2 button[aria-selected=true]{background:var(--card);box-shadow:0 1px 0 var(--line)}
+.sec{margin-bottom:16px}
+.lbl{font-size:13px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.row2 select{min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+button.wide{width:100%;margin:10px 0 4px}
+.sec .chips{margin-top:4px}
+.sec .note a{color:var(--pri);font-weight:700}
+@media(max-width:600px){
+ .cover .in{padding:12px 16px 0}
+ .cover h1{font-size:26px}
+ .cover p{display:none}
+ .scene{height:96px;margin-top:-4px}
+ .meadow .in{padding:2px 16px 8px}
+ .stats{gap:4px 16px;font-size:12px}
+ .stats b{font-size:18px;display:inline;margin-right:4px}
+ .sync{display:none}
+ main{padding-top:12px}
+ .guide{margin:0 0 10px;gap:8px}
+ .guide svg{width:50px;height:50px}
+ .bubble{font-size:14px;padding:8px 12px}
+ .page{padding:8px 12px;border-radius:18px}
+ h2{font-size:22px;margin:0 0 2px}
+ .meta{font-size:13px;margin-bottom:4px}
+ .card{padding:16px 14px}
+ .card .lem{font-size:32px}
+ .kbig{font-size:72px}
+ .lvl svg{width:44px;height:44px}
+}
+.sen .say{min-height:30px;min-width:34px;padding:0 6px;margin-left:2px;border:0;background:none;color:var(--mute);font-size:13px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.cover h1{font-size:32px}.text{font-size:19px}h2{font-size:24px}.page{padding:10px 14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="c-fox" viewBox="0 0 100 100">
+  <ellipse cx="80" cy="68" rx="10" ry="21" transform="rotate(40 80 68)" fill="#e2763a"/>
+  <ellipse cx="89" cy="53" rx="6" ry="8" transform="rotate(40 89 53)" fill="#fbf1e0"/>
+  <ellipse cx="42" cy="94" rx="7" ry="3.5" fill="#b4532a"/><ellipse cx="58" cy="94" rx="7" ry="3.5" fill="#b4532a"/>
+  <ellipse cx="50" cy="76" rx="20" ry="18" fill="#e9823f"/>
+  <ellipse cx="50" cy="80" rx="11" ry="12" fill="#fbf1e0"/>
+  <path d="M35 62 L63 90" stroke="#3f6fa0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="57" y="80" width="15" height="11" rx="3" fill="#4d82b8"/><rect x="57" y="80" width="15" height="4" rx="2" fill="#3f6fa0"/>
+  <polygon points="31,36 29,10 46,28" fill="#e9823f"/><polygon points="34,31 33,17 42,28" fill="#5a2e1c"/>
+  <polygon points="69,36 71,10 54,28" fill="#e9823f"/><polygon points="66,31 67,17 58,28" fill="#5a2e1c"/>
+  <ellipse cx="50" cy="44" rx="22" ry="19" fill="#ee8a45"/>
+  <ellipse cx="37" cy="51" rx="9" ry="7" fill="#fbf1e0"/><ellipse cx="63" cy="51" rx="9" ry="7" fill="#fbf1e0"/>
+  <ellipse cx="50" cy="53" rx="10" ry="8" fill="#fbf1e0"/>
+  <ellipse cx="42" cy="44" rx="2.8" ry="3.6" fill="#2a1d17"/><ellipse cx="58" cy="44" rx="2.8" ry="3.6" fill="#2a1d17"/>
+  <circle cx="43" cy="42.6" r="1" fill="#fff"/><circle cx="59" cy="42.6" r="1" fill="#fff"/>
+  <ellipse cx="50" cy="50" rx="3" ry="2.2" fill="#2a1d17"/>
+  <ellipse cx="36" cy="50" rx="3.5" ry="2" fill="#f2a0a0" opacity=".7"/><ellipse cx="64" cy="50" rx="3.5" ry="2" fill="#f2a0a0" opacity=".7"/>
+ </symbol>
+ <symbol id="c-badger" viewBox="0 0 100 100">
+  <ellipse cx="41" cy="95" rx="7" ry="3.5" fill="#3b3d42"/><ellipse cx="59" cy="95" rx="7" ry="3.5" fill="#3b3d42"/>
+  <ellipse cx="50" cy="76" rx="24" ry="19" fill="#868b92"/>
+  <ellipse cx="50" cy="81" rx="13" ry="12" fill="#cfd2d4"/>
+  <rect x="31" y="58" width="38" height="9" rx="4.5" fill="#6c9a5b"/><rect x="57" y="61" width="8" height="16" rx="3" fill="#5c8a4c"/>
+  <circle cx="31" cy="30" r="6" fill="#2b2b30"/><circle cx="69" cy="30" r="6" fill="#2b2b30"/>
+  <ellipse cx="50" cy="43" rx="22" ry="18" fill="#f3f1ea"/>
+  <ellipse cx="40" cy="40" rx="5.5" ry="14" transform="rotate(-12 40 40)" fill="#2b2b30"/>
+  <ellipse cx="60" cy="40" rx="5.5" ry="14" transform="rotate(12 60 40)" fill="#2b2b30"/>
+  <circle cx="41" cy="45" r="2.2" fill="#fff"/><circle cx="59" cy="45" r="2.2" fill="#fff"/>
+  <circle cx="41" cy="45" r="7" fill="none" stroke="#b07a3a" stroke-width="2"/><circle cx="59" cy="45" r="7" fill="none" stroke="#b07a3a" stroke-width="2"/>
+  <path d="M48 45 h4" stroke="#b07a3a" stroke-width="2"/>
+  <ellipse cx="50" cy="55" rx="4" ry="3" fill="#2b2b30"/>
+  <path d="M45 59 q5 3 10 0" stroke="#2b2b30" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="c-hog" viewBox="0 0 100 100">
+  <polygon points="22.9,70 12,66 22.9,62 14.1,55.5 25.9,54.4 20,46 31.7,48 29.3,38.5 39.7,43.3 41,33.7 49.1,40.8 54,32 58.9,40.8 67,33.7 68.3,43.3 78.7,38.5 76.3,48 88,46 82.1,54.4 93.9,55.5 85.1,62 96,66 85.1,70 86,84 22,84" fill="#7a5236"/>
+  <ellipse cx="55" cy="70" rx="28" ry="20" fill="#8e6242"/>
+  <ellipse cx="40" cy="92" rx="7" ry="3.5" fill="#5a3b26"/><ellipse cx="66" cy="92" rx="7" ry="3.5" fill="#5a3b26"/>
+  <ellipse cx="34" cy="70" rx="17" ry="15" fill="#efd3ac"/>
+  <path d="M20 66 Q12 72 19 76 Z" fill="#efd3ac"/>
+  <circle cx="16" cy="72" r="3.6" fill="#3a2418"/>
+  <circle cx="42" cy="58" r="4.5" fill="#efd3ac"/><circle cx="42" cy="58" r="2.2" fill="#d9a98a"/>
+  <ellipse cx="29" cy="66" rx="2.6" ry="3.2" fill="#2a1d17"/><circle cx="29.8" cy="64.8" r=".9" fill="#fff"/>
+  <ellipse cx="28" cy="74" rx="3.4" ry="2" fill="#f2a0a0" opacity=".7"/>
+  <path d="M58 34 q10 -12 22 -6 q-8 10 -22 6z" fill="#7fb069"/><path d="M58 34 q10 -6 20 -5" stroke="#4f8a4b" stroke-width="1.2" fill="none"/>
+ </symbol>
+ <symbol id="c-owl" viewBox="0 0 100 100">
+  <ellipse cx="42" cy="95" rx="5" ry="3" fill="#e0a13a"/><ellipse cx="58" cy="95" rx="5" ry="3" fill="#e0a13a"/>
+  <polygon points="30,34 27,13 42,27" fill="#8a6440"/><polygon points="70,34 73,13 58,27" fill="#8a6440"/>
+  <ellipse cx="50" cy="60" rx="27" ry="33" fill="#a07850"/>
+  <ellipse cx="25" cy="65" rx="8" ry="18" fill="#8a6440"/><ellipse cx="75" cy="65" rx="8" ry="18" fill="#8a6440"/>
+  <ellipse cx="50" cy="72" rx="17" ry="20" fill="#efdfc0"/>
+  <path d="M43 66 l3 3 l3 -3 M51 66 l3 3 l3 -3 M47 74 l3 3 l3 -3" stroke="#c4a67a" stroke-width="1.5" fill="none"/>
+  <circle cx="39" cy="45" r="11" fill="#f8efdb"/><circle cx="61" cy="45" r="11" fill="#f8efdb"/>
+  <circle cx="39" cy="46" r="5.5" fill="#2a1d17"/><circle cx="61" cy="46" r="5.5" fill="#2a1d17"/>
+  <circle cx="41" cy="44" r="1.8" fill="#fff"/><circle cx="63" cy="44" r="1.8" fill="#fff"/>
+  <polygon points="46,54 54,54 50,61" fill="#e0a13a"/>
+  <rect x="35" y="76" width="30" height="17" rx="2.5" fill="#c9452f"/><rect x="38" y="78" width="24" height="13" rx="1.5" fill="#fbf1e0"/><path d="M50 78 v13" stroke="#c9452f" stroke-width="1.5"/>
+  <path d="M33 30 q4 -6 9 -2" stroke="#c9452f" stroke-width="3" fill="none" stroke-linecap="round"/>
+ </symbol>
+</svg>
+<header class="cover">
+ <div class="in">
+  <div class="toprow"><h1>Lesefutter</h1><div class="langsw" role="group" aria-label="Idioma"><button data-lang="de" aria-pressed="true">Deutsch</button><button data-lang="ja" aria-pressed="false" lang="ja">日本語</button></div></div>
+  <p id="sub">Aprenda o alemão mais usado com histórias de Mooswald, o vilarejo de Mimi, Pip, Ottilie e Herr Brummel.</p>
+ </div>
+ <svg class="scene" viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="night" fill="#fff8d8"><circle cx="40" cy="30" r="1.2"/><circle cx="120" cy="18" r="1"/><circle cx="190" cy="40" r="1.3"/><circle cx="260" cy="14" r="1"/><circle cx="380" cy="30" r="1.2"/><circle cx="300" cy="58" r=".9"/><circle cx="90" cy="60" r=".9"/></g>
+  <circle cx="330" cy="38" r="17" fill="var(--sun)"/>
+  <g class="drift" fill="var(--cloud)" opacity=".95"><circle cx="58" cy="52" r="16"/><circle cx="78" cy="42" r="21"/><circle cx="100" cy="50" r="16"/><rect x="46" y="50" width="66" height="16" rx="8"/></g>
+  <g class="drift" fill="var(--cloud)" opacity=".85"><circle cx="222" cy="30" r="10"/><circle cx="238" cy="23" r="14"/><circle cx="254" cy="30" r="10"/><rect x="214" y="28" width="48" height="11" rx="5.5"/></g>
+  <path d="M0 116 Q70 82 160 104 T400 96 V170 H0Z" fill="var(--h1)"/>
+  <g class="sc-de"><rect x="268" y="80" width="32" height="22" fill="var(--wall)"/><polygon points="262,82 284,64 306,82" fill="var(--roof)"/><circle cx="284" cy="75" r="3.2" fill="var(--win)"/><rect x="277" y="88" width="8" height="14" rx="4" fill="#7a5236"/><rect x="290" y="87" width="6" height="6" fill="var(--win)"/><rect x="293" y="66" width="4" height="10" fill="#8a6440"/></g>
+  <g class="sc-ja"><rect x="262" y="82" width="40" height="20" fill="var(--wall)"/><path d="M254 84 Q282 66 310 84 Q282 76 254 84Z" fill="#5b4a3f"/><path d="M256 83 L282 70 L308 83Z" fill="#6d5a4c"/><rect x="276" y="88" width="10" height="14" fill="#7a5236"/><rect x="266" y="87" width="7" height="6" fill="var(--win)"/><rect x="291" y="87" width="7" height="6" fill="var(--win)"/></g>
+  <g class="sc-ja"><rect x="196" y="86" width="4" height="22" fill="#c9452f"/><rect x="216" y="86" width="4" height="22" fill="#c9452f"/><path d="M188 84 Q208 79 228 84 L228 87 Q208 83 188 87Z" fill="#c9452f"/><rect x="192" y="90" width="32" height="3" fill="#c9452f"/><rect x="186" y="82" width="44" height="3" rx="1.5" fill="#2b2b30"/></g>
+  <g class="sc-ja"><path d="M150 112 Q175 104 200 112" stroke="#6b4a2f" stroke-width="1" fill="none"/><ellipse cx="160" cy="113" rx="3.2" ry="4" fill="#f08a5d"/><ellipse cx="175" cy="110" rx="3.2" ry="4" fill="#f4c95d"/><ellipse cx="190" cy="113" rx="3.2" ry="4" fill="#f08a5d"/></g>
+  <g><rect x="132" y="74" width="6" height="30" fill="#6b4a2f"/><circle cx="135" cy="64" r="20" fill="var(--tree)"/><circle cx="119" cy="74" r="13" fill="var(--tree)"/><circle cx="151" cy="74" r="13" fill="var(--tree)"/><circle cx="130" cy="58" r="8" fill="#fff" opacity=".08"/></g>
+  <path d="M0 142 Q110 108 230 130 T400 124 V170 H0Z" fill="var(--h2)"/>
+  <use href="#c-hog" x="24" y="104" width="46" height="46"/>
+  <use href="#c-fox" x="66" y="92" width="58" height="58"/>
+  <use href="#c-owl" x="282" y="96" width="52" height="52"/>
+  <use href="#c-badger" x="328" y="96" width="54" height="54"/>
+ </svg>
+ <div class="meadow"><div class="in"><div class="stats" id="stats"></div><div class="sync" id="sync">Carregando progresso…</div></div></div>
+</header>
+<nav><div class="in" role="tablist">
+  <button role="tab" id="t-read" aria-selected="true" data-tab="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v13c-3-1-5-1-8 1-3-2-5-2-8-1z M12 6v13"/></svg>Ler</button>
+  <button role="tab" id="t-new" aria-selected="false" data-tab="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Novo</button>
+  <button role="tab" id="t-rev" aria-selected="false" data-tab="rev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Revisar</button>
+  <button role="tab" id="t-words" aria-selected="false" data-tab="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.5-1 3 15-3.5 1z"/></svg>Palavras</button>
+  <button role="tab" id="t-kana" aria-selected="false" data-tab="kana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12M12 4v16M8 14c2 3 6 3 8 0"/></svg>Kana</button>
+</div></nav>
+<main id="main"></main>
+<div class="sheet" id="sheet" aria-live="polite"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+<script src="library.js"></script>
+<script>
+{
+const WL=`der|o, a (artigo definido)
+und|e
+sein|ser, estar; seu (dele)
+in|em, dentro de
+ein|um, uma
+zu|para, a; demais
+haben|ter
+ich|eu
+werden|tornar-se; (futuro/passiva)
+sie|ela; eles; a senhora
+von|de
+nicht|não
+mit|com
+es|isso, ele (neutro)
+sich|se (reflexivo)
+auch|também
+auf|sobre, em cima de
+für|para, por
+an|em, junto a
+er|ele
+so|assim, tão
+dass|que (conjunção)
+können|poder, conseguir
+dieser|este, esta
+als|como; quando (passado)
+ihr|vocês; seu (dela/deles)
+ja|sim; (partícula de ênfase)
+wie|como
+bei|na casa de, junto a
+oder|ou
+wir|nós, a gente
+aber|mas
+dann|então, depois
+man|a gente, se (impessoal)
+da|aí, lá; já que
+noch|ainda
+nach|depois de; para (lugar)
+was|o que
+also|então, portanto
+aus|de (origem), para fora
+all|todo, tudo
+wenn|se; quando
+nur|só, apenas
+müssen|ter que, precisar
+sagen|dizer
+um|em volta de; às (horas)
+über|sobre, acima de
+machen|fazer
+du|você (tu)
+schon|já
+wollen|querer
+mein|meu, minha
+durch|através de, por
+gut|bom; bem
+kein|nenhum, não um
+hier|aqui
+gehen|ir (a pé)
+viel|muito
+geben|dar
+sollen|dever
+immer|sempre
+mehr|mais
+jetzt|agora
+wieder|de novo
+kommen|vir
+Jahr|ano
+vor|antes de; diante de
+wo|onde
+doch|sim (contrariando); afinal
+unser|nosso
+ganz|inteiro; bem, bastante
+sehr|muito
+groß|grande
+neu|novo
+zwei|dois
+sehen|ver
+bis|até
+Mensch|ser humano, pessoa
+heute|hoje
+weil|porque
+lassen|deixar
+Zeit|tempo
+denn|pois; (partícula em perguntas)
+ob|se (pergunta indireta)
+gegen|contra
+erst|primeiro; só (não antes de)
+Mal|vez
+selbst|mesmo, próprio
+ander|outro
+etwas|algo, um pouco
+nichts|nada
+Frau|mulher; senhora
+stehen|estar de pé; estar escrito
+Tag|dia
+finden|achar, encontrar
+alt|velho, antigo
+klein|pequeno
+lang|longo, comprido
+wissen|saber
+Kind|criança
+nun|agora; bem
+bleiben|ficar, permanecer
+zwischen|entre
+unter|debaixo de, entre
+ohne|sem
+liegen|estar deitado
+dort|lá
+heißen|chamar-se
+Mann|homem; marido
+nehmen|pegar, tomar
+Herr|senhor
+Hand|mão
+tun|fazer
+sprechen|falar
+denken|pensar
+glauben|acreditar, achar
+halten|segurar; parar
+bringen|trazer, levar
+spielen|jogar, brincar, tocar
+leben|viver
+Leben|vida
+Welt|mundo
+Haus|casa
+Land|país; campo
+Stadt|cidade
+Weg|caminho
+Frage|pergunta
+Arbeit|trabalho
+arbeiten|trabalhar
+fragen|perguntar
+brauchen|precisar
+zeigen|mostrar
+fahren|ir (de veículo), dirigir
+mögen|gostar
+dürfen|poder (permissão)
+kennen|conhecer
+wer|quem
+warum|por que
+wann|quando (pergunta)
+welcher|qual
+jeder|cada, todo
+nein|não
+bitte|por favor
+danke|obrigado
+hallo|olá, oi
+richtig|certo, correto
+schön|bonito
+wichtig|importante
+einfach|simples; simplesmente
+schnell|rápido
+hoch|alto
+jung|jovem
+letzt|último
+nächst|próximo
+genau|exatamente
+wirklich|realmente, mesmo
+vielleicht|talvez
+natürlich|claro, naturalmente
+gern|com prazer (gostar de fazer)
+oft|frequentemente
+manchmal|às vezes
+nie|nunca
+bald|logo, em breve
+gleich|igual; já, num instante
+fast|quase
+zusammen|juntos
+allein|sozinho
+gestern|ontem
+Morgen|manhã
+morgen|amanhã
+Abend|noite (início), fim de tarde
+Nacht|noite
+Woche|semana
+Uhr|relógio; hora (horário)
+Stunde|hora
+Minute|minuto
+Moment|momento
+Geld|dinheiro
+Auge|olho
+Kopf|cabeça
+Wort|palavra
+Freund|amigo; namorado
+Freundin|amiga; namorada
+Familie|família
+Mutter|mãe
+Vater|pai
+Eltern|pais
+Bruder|irmão
+Schwester|irmã
+Sohn|filho
+Tochter|filha
+Leute|pessoas
+Schule|escola
+Name|nome
+Sache|coisa, assunto
+Ding|coisa
+Problem|problema
+Teil|parte
+Ende|fim
+Anfang|começo
+Seite|lado; página
+Platz|lugar; praça
+Bild|imagem, quadro
+Geschichte|história
+Straße|rua
+Tür|porta
+Zimmer|quarto, sala
+Wohnung|apartamento
+Auto|carro
+Buch|livro
+Wasser|água
+Essen|comida; refeição
+essen|comer
+trinken|beber
+schlafen|dormir
+wohnen|morar
+kaufen|comprar
+bezahlen|pagar
+suchen|procurar
+helfen|ajudar
+verstehen|entender
+lernen|aprender
+lesen|ler
+schreiben|escrever
+hören|ouvir
+setzen|sentar; colocar
+sitzen|estar sentado
+legen|deitar, pôr (deitado)
+stellen|pôr (em pé)
+öffnen|abrir
+schließen|fechar
+beginnen|começar
+anfangen|começar
+warten|esperar
+bekommen|receber, ganhar
+verlieren|perder
+vergessen|esquecer
+erinnern|lembrar
+erklären|explicar
+erzählen|contar (história)
+lieben|amar
+fühlen|sentir
+versuchen|tentar
+treffen|encontrar (alguém)
+rufen|chamar
+anrufen|telefonar
+kochen|cozinhar
+tragen|carregar; vestir
+ziehen|puxar; mudar-se
+fallen|cair
+ankommen|chegar
+gefallen|agradar
+passieren|acontecer
+gehören|pertencer
+bedeuten|significar
+laufen|correr; andar
+schlecht|ruim, mal
+falsch|errado
+schwer|pesado; difícil
+leicht|leve; fácil
+früh|cedo
+spät|tarde (horário)
+warm|quente, morno
+kalt|frio
+heiß|muito quente
+müde|cansado
+krank|doente
+froh|contente
+glücklich|feliz
+traurig|triste
+nett|simpático, legal
+teuer|caro
+billig|barato
+voll|cheio
+leer|vazio
+offen|aberto
+fertig|pronto
+klar|claro
+sicher|seguro, certo
+möglich|possível
+eigentlich|na verdade
+endlich|finalmente
+plötzlich|de repente
+zuerst|primeiro
+trotzdem|mesmo assim
+deshalb|por isso
+sogar|até (mesmo)
+weiter|adiante, mais (continuar)
+zurück|de volta
+oben|em cima
+unten|embaixo
+links|à esquerda
+rechts|à direita
+draußen|lá fora
+drei|três
+vier|quatro
+fünf|cinco
+zehn|dez
+hundert|cem
+sondern|mas sim
+obwohl|embora
+während|durante; enquanto
+seit|desde, há (tempo)
+ab|a partir de
+jemand|alguém
+niemand|ninguém
+dafür|para isso; a favor
+damit|com isso; para que
+dabei|junto; ao mesmo tempo
+dazu|para isso; além disso
+außerdem|além disso
+einmal|uma vez
+lieber|de preferência
+mal|(partícula) aí, só
+Kaffee|café
+Brot|pão
+Tisch|mesa
+Bett|cama
+Fenster|janela
+Garten|jardim
+Baum|árvore
+Sonne|sol
+Regen|chuva
+Wetter|tempo (clima)
+Hund|cachorro
+Katze|gato
+Arzt|médico
+Zug|trem
+Bahnhof|estação de trem
+Bus|ônibus
+Reise|viagem
+Urlaub|férias
+Hotel|hotel
+Laden|loja
+Markt|mercado
+Preis|preço
+Handy|celular
+Telefon|telefone
+Nummer|número
+Brief|carta
+Musik|música
+Spiel|jogo
+Film|filme
+Idee|ideia
+Grund|motivo, razão
+Beispiel|exemplo
+Meinung|opinião
+Gefühl|sentimento
+Liebe|amor
+Angst|medo
+Glück|sorte; felicidade
+Hilfe|ajuda
+Antwort|resposta
+antworten|responder
+Körper|corpo
+Herz|coração
+Gesicht|rosto
+Fuß|pé
+Kollege|colega
+Chef|chefe
+Firma|empresa
+Küche|cozinha
+Monat|mês
+Winter|inverno
+Sommer|verão
+Wochenende|fim de semana
+Ordnung|ordem; (in Ordnung = tudo bem)
+Ahnung|noção, ideia
+Ziel|objetivo; destino
+Polizei|polícia
+Krieg|guerra
+Kraft|força
+entscheiden|decidir
+gewinnen|ganhar, vencer
+sterben|morrer
+waschen|lavar
+steigen|subir
+aufhören|parar (de fazer)
+zumachen|fechar
+aufmachen|abrir
+mitnehmen|levar junto
+einkaufen|fazer compras
+aufstehen|levantar-se
+Frühstück|café da manhã
+Milch|leite
+Bier|cerveja
+Wein|vinho
+Obst|fruta(s)
+Fleisch|carne
+Fisch|peixe
+Kuchen|bolo
+Glas|copo; vidro
+Tasse|xícara
+Flasche|garrafa
+Stuhl|cadeira
+Schlüssel|chave
+Tasche|bolsa; bolso
+Kleid|vestido
+Schuh|sapato
+Jacke|jaqueta
+Farbe|cor
+rot|vermelho
+blau|azul
+grün|verde
+weiß|branco
+schwarz|preto
+See|lago
+Meer|mar
+Berg|montanha
+Wald|floresta
+Fluss|rio
+Himmel|céu
+Schnee|neve
+Wind|vento
+Tier|animal
+Vogel|pássaro
+Blume|flor
+Dorf|vila, aldeia
+Kirche|igreja
+Park|parque
+Ecke|esquina; canto
+Lehrer|professor
+Student|estudante
+Universität|universidade
+Sprache|língua, idioma
+Deutsch|alemão (língua)
+deutsch|alemão (adjetivo)
+Fehler|erro
+Party|festa
+Geburtstag|aniversário
+Geschenk|presente
+Foto|foto
+Computer|computador
+Internet|internet
+Zeitung|jornal
+lachen|rir
+weinen|chorar
+singen|cantar
+tanzen|dançar
+schwimmen|nadar
+reisen|viajar
+besuchen|visitar
+bleiben|ficar
+zahlen|pagar
+kosten|custar
+verkaufen|vender
+benutzen|usar
+holen|buscar
+schicken|enviar
+bauen|construir
+wählen|escolher; votar
+vorstellen|apresentar; imaginar
+aussehen|parecer (aparência)
+mitkommen|vir junto
+wiederkommen|voltar
+hoffen|esperar (ter esperança)
+freuen|alegrar-se
+ärgern|irritar(-se)
+interessant|interessante
+langweilig|chato, entediante
+ruhig|calmo, quieto
+laut|alto (som), barulhento
+dunkel|escuro
+hell|claro, iluminado
+nah|perto
+weit|longe
+kurz|curto
+schlimm|grave, ruim
+toll|ótimo, incrível
+super|ótimo
+lecker|gostoso
+satt|satisfeito (comida)
+hungrig|com fome
+Hunger|fome
+Durst|sede
+zufrieden|satisfeito
+bekannt|conhecido
+fremd|estranho, estrangeiro
+frei|livre
+besser|melhor
+genug|suficiente
+wenig|pouco
+beide|ambos
+paar|alguns (ein paar)
+halb|meio, metade
+ungefähr|aproximadamente
+überall|em todo lugar
+irgendwo|em algum lugar
+sofort|imediatamente
+später|mais tarde
+vorher|antes
+nachher|depois
+danach|depois disso
+schließlich|afinal, por fim
+leider|infelizmente
+hoffentlich|tomara, espero que
+wahrscheinlich|provavelmente
+übrigens|aliás
+nämlich|é que, pois
+eben|justamente; agora há pouco
+kaum|quase não
+zwar|é verdade que
+etwa|cerca de
+wohl|provavelmente; bem
+na|bem, pois é
+ach|ah
+tschüss|tchau`;
+const WLJA=`の|の|de (posse)
+は|は|(marca o tópico)
+が|が|(marca o sujeito)
+を|を|(marca o objeto)
+に|に|em, para, a
+で|で|em (lugar da ação); com
+と|と|e; com
+も|も|também
+へ|へ|para (direção)
+か|か|(pergunta); ou
+ね|ね|né?
+よ|よ|(ênfase)
+から|から|de, desde; porque
+まで|まで|até
+です|です|ser, estar (polido)
+だ|だ|ser (informal)
+ない|ない|não (negação)
+する|する|fazer
+ある|ある|haver, ter (coisas)
+いる|いる|estar, haver (seres vivos)
+なる|なる|tornar-se, ficar
+言う|いう|dizer
+行く|いく|ir
+来る|くる|vir
+見る|みる|ver, olhar
+思う|おもう|pensar, achar
+私|わたし|eu
+あなた|あなた|você
+これ|これ|isto
+それ|それ|isso
+あれ|あれ|aquilo
+この|この|este (+ subst.)
+その|その|esse (+ subst.)
+あの|あの|aquele (+ subst.)
+ここ|ここ|aqui
+そこ|そこ|aí
+あそこ|あそこ|lá
+どこ|どこ|onde
+何|なに|o que
+誰|だれ|quem
+いつ|いつ|quando
+どう|どう|como
+どれ|どれ|qual
+人|ひと|pessoa
+今|いま|agora
+今日|きょう|hoje
+明日|あした|amanhã
+昨日|きのう|ontem
+朝|あさ|manhã
+毎朝|まいあさ|toda manhã
+夜|よる|noite
+時|とき|hora, quando
+日|ひ|dia; sol
+中|なか|dentro, meio
+上|うえ|em cima
+下|した|embaixo
+前|まえ|frente; antes
+後|あと|depois
+外|そと|fora
+家|いえ|casa
+所|ところ|lugar
+事|こと|coisa (abstrata)
+物|もの|coisa (concreta)
+友達|ともだち|amigo
+先生|せんせい|professor
+子供|こども|criança
+名前|なまえ|nome
+はい|はい|sim
+いいえ|いいえ|não
+さん|さん|sr./sra. (tratamento)
+ちゃん|ちゃん|(tratamento carinhoso)
+とても|とても|muito
+少し|すこし|um pouco
+もう|もう|já; mais
+まだ|まだ|ainda
+また|また|de novo
+いつも|いつも|sempre
+みんな|みんな|todos
+一緒|いっしょ|junto
+そして|そして|e então
+でも|でも|mas
+だから|だから|por isso
+けど|けど|mas, porém
+好き|すき|gostar (de)
+大きい|おおきい|grande
+小さい|ちいさい|pequeno
+良い|いい|bom
+悪い|わるい|ruim
+新しい|あたらしい|novo
+古い|ふるい|velho (coisa)
+食べる|たべる|comer
+飲む|のむ|beber
+読む|よむ|ler
+書く|かく|escrever
+聞く|きく|ouvir; perguntar
+話す|はなす|falar
+分かる|わかる|entender
+知る|しる|saber, conhecer
+会う|あう|encontrar (alguém)
+帰る|かえる|voltar (para casa)
+待つ|まつ|esperar
+持つ|もつ|segurar, ter
+入る|はいる|entrar
+出る|でる|sair
+使う|つかう|usar
+作る|つくる|fazer, preparar
+買う|かう|comprar
+寝る|ねる|dormir
+起きる|おきる|acordar, levantar
+歩く|あるく|andar
+走る|はしる|correr
+遊ぶ|あそぶ|brincar, passear
+働く|はたらく|trabalhar
+休む|やすむ|descansar
+住む|すむ|morar
+水|みず|água
+本|ほん|livro
+手紙|てがみ|carta
+町|まち|cidade, bairro
+村|むら|vila, aldeia
+森|もり|floresta
+山|やま|montanha
+川|かわ|rio
+空|そら|céu
+雨|あめ|chuva
+雪|ゆき|neve
+風|かぜ|vento
+花|はな|flor
+木|き|árvore
+道|みち|caminho
+駅|えき|estação
+電車|でんしゃ|trem
+店|みせ|loja
+学校|がっこう|escola
+図書館|としょかん|biblioteca
+仕事|しごと|trabalho
+お茶|おちゃ|chá
+ご飯|ごはん|arroz; refeição
+パン|パン|pão
+魚|さかな|peixe
+犬|いぬ|cachorro
+猫|ねこ|gato
+鳥|とり|pássaro
+狐|きつね|raposa
+言葉|ことば|palavra; língua
+日本語|にほんご|japonês (língua)
+時間|じかん|tempo, horas
+天気|てんき|tempo (clima)
+お金|おかね|dinheiro
+部屋|へや|quarto
+窓|まど|janela
+ドア|ドア|porta
+机|つくえ|mesa, escrivaninha
+椅子|いす|cadeira
+目|め|olho
+手|て|mão
+顔|かお|rosto
+声|こえ|voz
+心|こころ|coração
+気持ち|きもち|sentimento
+話|はなし|conversa; história
+音|おと|som
+色|いろ|cor
+母|はは|mãe
+父|ちち|pai
+高い|たかい|alto; caro
+安い|やすい|barato
+長い|ながい|longo
+短い|みじかい|curto
+多い|おおい|muitos
+少ない|すくない|poucos
+早い|はやい|cedo; rápido
+遅い|おそい|tarde; lento
+暑い|あつい|quente (clima)
+寒い|さむい|frio (clima)
+温かい|あたたかい|morno, aconchegante
+冷たい|つめたい|gelado
+美味しい|おいしい|gostoso
+楽しい|たのしい|divertido
+嬉しい|うれしい|feliz, contente
+悲しい|かなしい|triste
+優しい|やさしい|gentil
+可愛い|かわいい|fofo
+静か|しずか|quieto, calmo
+元気|げんき|bem-disposto
+大丈夫|だいじょうぶ|tudo bem
+きれい|きれい|bonito; limpo
+大切|たいせつ|importante, querido
+嫌い|きらい|não gostar
+よく|よく|bem; frequentemente
+時々|ときどき|às vezes
+すぐ|すぐ|logo, já
+一番|いちばん|o mais; número um
+本当|ほんとう|verdade
+たくさん|たくさん|muito, bastante
+一つ|ひとつ|um (coisa)
+二つ|ふたつ|dois (coisas)
+一人|ひとり|uma pessoa; sozinho
+それから|それから|depois disso
+ありがとう|ありがとう|obrigado
+こんにちは|こんにちは|olá, boa tarde
+おはよう|おはよう|bom dia
+始まる|はじまる|começar
+終わる|おわる|terminar
+開ける|あける|abrir
+閉める|しめる|fechar
+探す|さがす|procurar
+見つける|みつける|encontrar (achar)
+忘れる|わすれる|esquecer
+覚える|おぼえる|memorizar, lembrar
+教える|おしえる|ensinar
+習う|ならう|aprender (com alguém)
+勉強|べんきょう|estudo
+手伝う|てつだう|ajudar
+送る|おくる|enviar
+届ける|とどける|entregar
+集める|あつめる|colecionar, juntar
+笑う|わらう|rir, sorrir
+泣く|なく|chorar
+歌う|うたう|cantar
+降る|ふる|cair (chuva, neve)
+吹く|ふく|soprar
+祭り|まつり|festival
+夏|なつ|verão
+冬|ふゆ|inverno
+春|はる|primavera
+秋|あき|outono
+月|つき|lua; mês
+星|ほし|estrela
+海|うみ|mar
+池|いけ|lago, lagoa
+田んぼ|たんぼ|arrozal
+お菓子|おかし|doce
+弁当|べんとう|marmita, bentô
+傘|かさ|guarda-chuva
+鞄|かばん|bolsa, mochila
+帽子|ぼうし|chapéu
+写真|しゃしん|foto
+地図|ちず|mapa
+旅|たび|viagem
+夢|ゆめ|sonho
+秘密|ひみつ|segredo
+不思議|ふしぎ|misterioso, mágico
+一緒に|いっしょに|juntos`;
+
+function buildList(src,ja){const F=[],D={};src.trim().split('\n').forEach(line=>{const p=line.split('|');const w=p[0];if(D[w])return;D[w]=ja?{r:F.length+1,rd:p[1],t:p[2]}:{r:F.length+1,t:p.slice(1).join('|')};F.push(w)});return{F,D}}
+
+const LANGS={
+ de:{code:'de',label:'Deutsch',name:'alemão',vre:/^de/i,vlang:'de-DE',tts:'de',place:'Mooswald',...buildList(WL,false),
+  sub:'Aprenda o alemão mais usado com histórias de Mooswald, o vilarejo de Mimi, Pip, Ottilie e Herr Brummel.',
+  names:{fox:'Mimi',hog:'Pip',owl:'Ottilie',badger:'Herr Brummel'},
+  ph:{hi:'Willkommen!',miss:['Kein Problem! Volta daqui a pouco.','Errar faz parte. De novo em 10 minutos.'],hard:['Hmm, quase. Vamos ver de novo amanhã.','Difícil, mas lembrou!'],good:['Gut gemacht!','Richtig! Muito bem.'],great:['Ausgezeichnet!','Sehr gut! Essa já é sua.'],done:'Toll!',fin:'Fertig!',ask:'Und?',lesson:'Sehr gut!'},
+  levels:[[0,'hog','Do zero','Nunca estudei alemão. O Pip começa com você.'],[100,'fox','Básico','Conheço as 100 palavras mais comuns (ich, und, haben…)'],[250,'owl','A1–A2','Leio frases simples sem muito esforço'],[400,'badger','Intermediário','Entendo textos do dia a dia']],
+  themes:['Correio da Mimi','Padaria do vilarejo','Biblioteca da Ottilie','Aula do Herr Brummel','Chuva na floresta','Festival de verão','Trem noturno','Piquenique no morro','Mercado de sábado','Neve em Mooswald']},
+ ja:{code:'ja',label:'日本語',name:'japonês',vre:/^ja/i,vlang:'ja-JP',tts:'ja',place:'Kazemori',...buildList(WLJA,true),
+  sub:'Aprenda o japonês mais usado com histórias de Kazemori (風森村), o vilarejo-irmão onde Mimi, Pip, Ottilie e o professor Brummel passam a temporada.',
+  names:{fox:'ミミ · Mimi',hog:'ピップ · Pip',owl:'オティリエ · Ottilie',badger:'ブルンメル先生 · Brummel'},
+  ph:{hi:'ようこそ！',miss:['大丈夫！ Volta daqui a pouco.','Errar faz parte. また後で！'],hard:['もう少し！ Quase lá.','Difícil, mas lembrou! がんばって！'],good:['いいね！ Muito bem.','そう！ Isso mesmo.'],great:['すごい！','完璧！ Perfeito.'],done:'すごい！',fin:'おしまい！',ask:'どう？',lesson:'よくできました！'},
+  levels:[['z','hog','Zero absoluto','Ainda não leio nada em japonês. Começo com romaji e aprendo hiragana com o Pip'],[0,'fox','Já leio kana','Leio hiragana e katakana, mas sei pouquíssimas palavras'],[60,'owl','Básico','Conheço partículas e palavras como 私, 行く, 食べる'],[120,'badger','N5','Leio frases simples com furigana'],[200,'owl','N4','Entendo textos simples do dia a dia']],
+  themes:['O correio de Kazemori','Festival de verão com lanternas','Chuva na floresta de cedros','Loja de doces','Trem pelos arrozais','Biblioteca da Ottilie','Aula do professor Brummel','Fonte termal na montanha','Piquenique sob as cerejeiras','Neve no vilarejo']}
+};
+
+// ---------- Starter texts ----------
+const STARTER=(()=>{const g={};`mimi=_name,pip=_name,ottilie=_name,mooswald=_name,ist=sein,ein=ein,kleiner=klein,fuchs=Fuchs,und=und,wohnt=wohnen,in=in,jeden=jeder,morgen=Morgen,bringt=bringen,sie=sie,briefe=Brief,alle=all,häuser=Haus,heute=heute,das=der,wetter=Wetter,schön=schön,die=der,sonne=Sonne,scheint=scheinen,im=in,garten=Garten,sieht=sehen,ihren=ihr,freund=Freund,igel=Igel,sammelt=sammeln,wörter=Wort,sagt=sagen,hallo=hallo,hast=haben,du=du,zeit=Zeit,ja=ja,ich=ich,habe=haben,was=was,wollen=wollen,wir=wir,können=können,zusammen=zusammen,zu=zu,gehen=gehen,hat=haben,viele=viel,bücher=Buch,froh=froh,mag=mögen,sehr=sehr`.split(',').forEach(p=>{const[a,b]=p.split('=');g[a]={l:b}});
+Object.assign(g.fuchs,{t:'raposa'});Object.assign(g.igel,{t:'ouriço'});Object.assign(g.sammelt,{t:'coleciona'});Object.assign(g.scheint,{t:'brilha'});
+g.ihren.t='seu (dela)';g.morgen.t='manhã (jeden Morgen = toda manhã)';g.mag.t='gosta (de)';g.ist.t='é, está';g.im.t='no, em (in + dem)';g.zu.t='para, até (alguém)';
+return{id:'mimi',title:'Mimi und Pip',theme:'Primeira história',created:0,newWords:[],gloss:g,sentences:[
+['Mimi ist ein kleiner Fuchs und wohnt in Mooswald.','Mimi é uma raposinha e mora em Mooswald.'],
+['Jeden Morgen bringt sie Briefe in alle Häuser.','Toda manhã ela leva cartas para todas as casas.'],
+['Heute ist das Wetter schön, und die Sonne scheint.','Hoje o tempo está bonito, e o sol está brilhando.'],
+['Im Garten sieht sie ihren Freund Pip.','No jardim ela vê o amigo dela, Pip.'],
+['Pip ist ein Igel und sammelt Wörter.','Pip é um ouriço e coleciona palavras.'],
+['Pip sagt: „Hallo, Mimi! Hast du heute Zeit?“','Pip diz: “Oi, Mimi! Você tem tempo hoje?”'],
+['„Ja, ich habe Zeit“, sagt Mimi. „Was wollen wir machen?“','“Sim, eu tenho tempo”, diz Mimi. “O que a gente quer fazer?”'],
+['„Wir können zusammen zu Ottilie gehen. Sie hat viele Bücher.“','“A gente pode ir juntos até a Ottilie. Ela tem muitos livros.”'],
+['Mimi ist froh. Sie mag Pip sehr.','Mimi fica contente. Ela gosta muito do Pip.']].map(([de,pt])=>({de,pt}))}})();
+const PUNCT=/^[\s、。！？!?「」『』…・（）()　,.\-ー～〜]+$/;
+const STARTER_JA=(()=>{const P=(str,pt)=>({pt,toks:str.split('|').map(x=>{const[s,r,l,t]=x.split('~');const o={s};if(PUNCT.test(s)&&s!=='ー'){o.p=1;return o}if(r)o.r=r;if(l)o.l=l;if(t)o.t=t;return o})});
+return{id:'kaze1',title:'ミミとピップ',theme:'Primeira história',created:0,newWords:[],gloss:{},sentences:[
+P('ミミ~~_name|は|小さい~ちいさい|狐~きつね|です|。','Mimi é uma raposinha.'),
+P('毎朝~まいあさ|、|村~むら|の|家~いえ|に|手紙~てがみ|を|届けます~とどけます~届ける~entrega|。','Toda manhã, ela entrega cartas nas casas da vila.'),
+P('今日~きょう|は|天気~てんき|が|いい~~良い~bom|です|。','Hoje o tempo está bom.'),
+P('森~もり|の|中~なか|で|、|友達~ともだち|の|ピップ~~_name|に|会いました~あいました~会う~encontrou|。','Na floresta, ela encontrou o amigo Pip.'),
+P('ピップ~~_name|は|言葉~ことば|を|集めています~あつめています~集める~está colecionando|。','Pip coleciona palavras.'),
+P('「|ミミ~~_name|ちゃん|、|一緒~いっしょ|に|図書館~としょかん|へ|行きません~いきません~行く~não vamos (convite)|か|。|」','“Mimi, vamos juntos à biblioteca?”'),
+P('「|はい|、|行きましょう~いきましょう~行く~vamos|！|」','“Sim, vamos!”'),
+P('ミミ~~_name|は|とても|嬉しい~うれしい|です|。','Mimi está muito contente.')]}})();
+const STARTERS={de:STARTER,ja:STARTER_JA};
+
+// ---------- State & storage ----------
+const LS='lesefutter-v1',DAY=864e5;
+const clone=x=>JSON.parse(JSON.stringify(x));
+const blankL=c=>({lvl:null,words:{},texts:[clone(STARTERS[c])],cur:STARTERS[c].id,reviews:0,newN:5,len:c==='ja'?8:10,furi:c==='ja'?'kana':true,kana:{},kset:'h'});
+const blank=()=>({v:2,lang:'de',upd:0,rate:0.9,langs:{de:blankL('de')}});
+function migrate(x){if(!x)return blank();if(x.v===2&&x.langs)return x;
+  const de={lvl:x.lvl===undefined?null:x.lvl,words:x.words||{},texts:x.texts||[],cur:x.cur,reviews:x.reviews||0,newN:x.newN||5,len:x.len||10};
+  if(!de.texts.some(t=>t.id==='mimi')){de.texts.push(clone(STARTER));if(!de.cur||de.cur==='start')de.cur='mimi'}
+  return{v:2,lang:'de',upd:x.upd||0,rate:x.rate||0.9,langs:{de}}}
+let S=migrate((()=>{try{const j=localStorage.getItem(LS);if(j)return JSON.parse(j)}catch(e){}return null})());
+let LG,FREQ,DICT,L;
+function bind(){if(!LANGS[S.lang])S.lang='de';if(!S.langs[S.lang])S.langs[S.lang]=blankL(S.lang);LG=LANGS[S.lang];FREQ=LG.F;DICT=LG.D;L=S.langs[S.lang];if(S.lang==='ja'){if(!L.kana)L.kana={};if(!L.kset)L.kset='h'}document.body.dataset.lang=S.lang}
+bind();
+let dbRef=null,saveT=null,writing=false,again=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setSync(t){$('sync').textContent=t}
+function save(){S.upd=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,1200)}
+async function flush(){if(!dbRef)return;if(writing){again=true;return}writing=true;
+  try{await dbRef.set(clone(S))}catch(e){const c=e&&e.code;if(c==='quota_exceeded'){for(const k in S.langs)S.langs[k].texts=S.langs[k].texts.slice(-6)}else if(c!=='unavailable'&&c!=='resource_exhausted'){dbRef=null;setSync('Progresso salvo só neste aparelho')}}
+  writing=false;if(again){again=false;flush()}}
+
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function lemmaKey(l){if(DICT[l])return l;const lo=l.toLowerCase();if(DICT[lo])return lo;if(DICT[cap(lo)])return cap(lo);return l}
+const st=l=>(L.words[l]&&L.words[l].s)||'';
+const cur=()=>L.texts.find(t=>t.id===L.cur)||L.texts[0];
+function allowed(){const a=new Set();for(const l in L.words)if(L.words[l].s)a.add(l);if(a.size<60)FREQ.slice(0,60).forEach(w=>a.add(w));return a}
+const nextNew=n=>FREQ.filter(w=>!st(w)).slice(0,n);
+const dueList=()=>Object.keys(L.words).filter(l=>L.words[l].s==='learning'&&(L.words[l].due||0)<=Date.now()).sort((a,b)=>(L.words[a].due||0)-(L.words[b].due||0));
+
+// ---------- Tokens ----------
+const WRE=/[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
+const KANJI=/[㐀-鿿]/;
+function toks(s){const out=[];let i=0;for(const m of s.matchAll(WRE)){if(m.index>i)out.push({p:s.slice(i,m.index)});out.push({w:m[0]});i=m.index+m[0].length}if(i<s.length)out.push({p:s.slice(i)});return out}
+const sText=s=>s.toks?s.toks.map(t=>t.s).join(''):s.de;
+const sToks=s=>s.toks?s.toks.map(o=>o.p?{p:o.s}:{w:o.s,o}):toks(s.de);
+function info(T,tk){
+  if(tk.o){const o=tk.o;if(o.l==='_name')return{l:'_name',t:'nome próprio',name:true};const l=o.l||o.s;return{l,t:o.t||(DICT[l]&&DICT[l].t)||'(sem tradução)',r:DICT[l]&&DICT[l].r,rd:o.r||''}}
+  const w=tk.w;const g=T.gloss[w.toLowerCase()]||T.gloss[w]||{};const raw=g.l||w;if(raw==='_name')return{l:'_name',t:'nome próprio',name:true};const l=lemmaKey(raw);return{l,t:g.t||(DICT[l]&&DICT[l].t)||'(sem tradução)',r:DICT[l]&&DICT[l].r}}
+function coverage(T){let n=0,k=0;T.sentences.forEach(s=>sToks(s).forEach(t=>{if(!t.w)return;const i=info(T,t);if(i.name)return;n++;if(st(i.l))k++}));return n?Math.round(k/n*100):100}
+const readingOf=l=>{const d=DICT[l];return d&&d.rd&&d.rd!==l?d.rd:''};
+
+// ---------- Speech ----------
+const synth=window.speechSynthesis||null;let voices=[],ttsCap=null,run=0;
+function loadVoices(){try{voices=synth.getVoices()||[]}catch(e){}}
+if(synth){loadVoices();try{synth.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function voiceFor(){return voices.find(x=>(x.lang||'').replace('_','-').toLowerCase()===LG.vlang.toLowerCase())||voices.find(x=>LG.vre.test(x.lang||''))||null}
+function speak(text){return new Promise(res=>{const v=synth?voiceFor():null;
+  if(synth&&(v||!ttsCap)){try{const u=new SpeechSynthesisUtterance(text);u.lang=LG.vlang;if(v)u.voice=v;u.rate=S.rate;u.onend=u.onerror=()=>res();synth.speak(u)}catch(e){res()}}
+  else if(ttsCap){ttsCap.speak(text,{language:LG.tts,rate:Math.max(.7,S.rate)}).then(res,res)}else res()})}
+function stopSpeak(){run++;try{synth&&synth.cancel()}catch(e){}try{ttsCap&&ttsCap.stop()}catch(e){}hl(-1)}
+function hl(i){document.querySelectorAll('.sen').forEach(e=>e.classList.toggle('on',+e.dataset.i===i))}
+async function playFrom(i,only){stopSpeak();const my=run,T=cur();$('playBtn')&&($('playBtn').textContent='■ Parar');
+  for(let k=i;k<T.sentences.length&&my===run;k++){hl(k);await speak(sText(T.sentences[k]));if(only)break}
+  if(my===run){hl(-1);$('playBtn')&&($('playBtn').textContent='▶ Ouvir')}}
+
+// ---------- Cast ----------
+const CASTD={fox:'raposinha carteira',hog:'ouriço que coleciona palavras',owl:'coruja bibliotecária',badger:'texugo professor'};
+const pic=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#c-${c}"/></svg>`;
+const guide=(c,html)=>`<div class="guide">${pic(c)}<div class="bubble"><b>${esc(LG.names[c])}</b>${html}</div></div>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function toast(t,c){const el=$('toast');el.innerHTML=(c?pic(c):'')+`<span>${esc(t)}</span>`;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+
+// ---------- Gemini (textos novos com a sua própria chave) ----------
+const AIK='lesefutter-gemini',GAPI='https://generativelanguage.googleapis.com/v1beta/';
+let AI=(()=>{try{return JSON.parse(localStorage.getItem(AIK)||'{}')||{}}catch(e){return{}}})();
+const saveAI=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
+let aiBusy=false,aiErr='';
+const gVer=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+async function pickModel(key){
+  let r;try{r=await fetch(GAPI+'models?pageSize=200&key='+encodeURIComponent(key))}catch(e){throw{code:'net'}}
+  if(!r.ok)throw{code:(r.status===400||r.status===401||r.status===403)?'bad_key':'net'};
+  const j=await r.json();
+  const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&!/(image|tts|audio|live|embedding|vision|thinking-exp)/.test(n));
+  const by=re=>ok.filter(n=>re.test(n)).sort((a,b)=>gVer(b)-gVer(a));
+  const best=by(/^gemini-[\d.]+-flash$/)[0]||by(/^gemini-[\d.]+-flash-lite$/)[0]||by(/^gemini-flash-latest$/)[0]||by(/flash/)[0]||ok[0];
+  if(!best)throw{code:'no_model'};return best}
+async function aiSample(prompt,retried){
+  let r;try{r=await fetch(GAPI+'models/'+encodeURIComponent(AI.model)+':generateContent?key='+encodeURIComponent(AI.key),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.8}})})}catch(e){throw{code:'net'}}
+  if(r.status===404&&!retried){AI.model=await pickModel(AI.key);saveAI();return aiSample(prompt,true)}
+  if(r.status===429)throw{code:'rate_limited'};
+  if(r.status===400||r.status===401||r.status===403){let t='';try{t=JSON.stringify(await r.json())}catch(e){}throw{code:/API_KEY|PERMISSION|key/i.test(t)?'bad_key':'bad'}}
+  if(!r.ok)throw{code:'net'};
+  const j=await r.json();const c=j.candidates&&j.candidates[0];
+  const text=c&&c.content&&Array.isArray(c.content.parts)?c.content.parts.map(p=>p.text||'').join(''):'';
+  if(!text)throw{code:'bad'};return{text}}
+function keyPanel(g){return `${guide(g,'Para eu escrever textos novos, preciso de uma chave gratuita do Google Gemini. É rápido: abra o link, toque em “Create API key”, copie a chave e cole aqui.')}
+<p class="note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Abrir o Google AI Studio ↗</a></p>
+<div class="field"><input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Cole a chave aqui (começa com AIza…)"></div>
+<button class="pri wide" id="aiSave"${aiBusy?' disabled':''}>${aiBusy?'Testando a chave…':'Salvar chave'}</button>
+${aiErr?`<p class="err">${esc(aiErr)}</p>`:''}
+<p class="note">A chave fica só neste aparelho. No plano gratuito, o Google pode usar o que você envia para melhorar os produtos dele. Enquanto isso, leia as histórias prontas abaixo.</p>`}
+const libList=()=>((window.LIB&&LIB[S.lang])||[]);
+function libHTML(){const ls=libList();if(!ls.length)return'';
+  return `<div class="lbl" style="margin-top:18px">Histórias prontas</div><div class="chips">${ls.map(x=>{const on=L.texts.some(t=>t.id==='lib-'+x.id);return `<button class="chip" data-lib="${esc(x.id)}" aria-pressed="${on}">${on?'✓ ':''}${esc(x.title)} · ${esc(x.cefr)}</button>`}).join('')}</div>
+<p class="note">Funcionam sem internet e sem chave.</p>`}
+function openLib(id){const x=libList().find(t=>t.id===id);if(!x)return;const tid='lib-'+x.id;
+  if(!L.texts.some(t=>t.id===tid)){const T=parseStory(clone(x),x.theme,[]);T.id=tid;T.cefr=x.cefr;L.texts.push(T);while(L.texts.length>12){const di=L.texts.findIndex(t=>t.done&&t.id!==tid);L.texts.splice(di>=0?di:0,1)}}
+  L.cur=tid;showPt=false;tab='read';stopSpeak();save();render();window.scrollTo({top:0,behavior:'smooth'})}
+async function saveKey(){const v=(($('aiKey')&&$('aiKey').value)||'').trim();if(!v){aiErr='Cole a chave primeiro.';render();return}
+  aiBusy=true;aiErr='';render();
+  try{const m=await pickModel(v);AI={key:v,model:m};saveAI();sampleAvail=true;aiErr='';toast('Chave salva! Posso escrever textos novos.','owl')}
+  catch(e){aiErr=e.code==='bad_key'?'Essa chave não funcionou. Confira se copiou inteira.':e.code==='no_model'?'Nenhum modelo Gemini disponível para essa chave.':'Sem conexão com o Google. Tente de novo.'}
+  aiBusy=false;render()}
+
+// ---------- Views ----------
+let newsPick='',tab='read',showPt=false,genBusy=false,genErr='',theme={},revOpen=false,openBand=0,confirmReset=false,sampleAvail=!!AI.key;
+const curTheme=()=>theme[S.lang]||LG.themes[0];
+
+function renderHeader(){$('sub').textContent=LG.sub;document.querySelectorAll('[data-lang]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.lang===S.lang)});document.documentElement.lang=S.lang==='ja'?'pt-BR':'pt-BR'}
+function renderStats(){const ws=Object.values(L.words);const known=ws.filter(w=>w.s==='known').length,learn=ws.filter(w=>w.s==='learning').length;const N=Math.min(500,FREQ.length);const tN=FREQ.slice(0,N).filter(w=>st(w)==='known').length;
+  $('stats').innerHTML=`<span><b>${known}</b>conhecidas</span><span><b>${learn}</b>na mochila do Pip</span><span><b>${Math.round(tN/N*100)}%</b>das top ${N}</span>`;
+  const d=dueList().length;{const el=$('t-rev'),ic=el.querySelector('svg');el.innerHTML=(ic?ic.outerHTML:'')+'Revisar'+(d?`<span class="badge">${d}</span>`:'')}}
+
+function render(){renderHeader();renderStats();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  if(L.lvl===null)return renderLevel();if(tab==='kana'&&S.lang!=='ja')tab='read';({read:renderRead,new:renderNew,rev:renderRev,words:renderWords,kana:renderKana})[tab]()}
+
+function renderLevel(){const ja=S.lang==='ja';
+  $('main').innerHTML=`${guide('fox',ja?`${LG.ph.hi} Bem-vindo a Kazemori! Aqui eu entrego cartas e você aprende japonês. Quanto você já sabe?<br><span class="note">Não sabe nada? Sem problema: escolha “Zero absoluto”. Você lê com romaji (letras latinas) em cima de cada palavra e aprende os alfabetos na aba Kana.</span>`:`${LG.ph.hi} Eu sou a Mimi, carteira de Mooswald. Antes da primeira história: quanto alemão você já sabe?`)}
+<div class="lvl">${LG.levels.map(([k,c,a,b])=>`<button data-lvl="${k}">${pic(c)}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`).join('')}</div>
+<h3>Quem mora em ${esc(LG.place)}</h3><div class="cast">${Object.keys(CASTD).map(c=>`<div>${pic(c)}<span><b>${esc(LG.names[c])}</b><br><span class="note">${CASTD[c]}</span></span></div>`).join('')}</div>`}
+
+
+// ---------- Kana & romaji ----------
+const HR={};`あa いi うu えe おo かka きki くku けke こko がga ぎgi ぐgu げge ごgo さsa しshi すsu せse そso ざza じji ずzu ぜze ぞzo たta ちchi つtsu てte とto だda ぢji づzu でde どdo なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn ぁa ぃi ぅu ぇe ぉo ゔvu`.split(' ').forEach(x=>{HR[x[0]]=x.slice(1)});
+const toHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const toKata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+function romaji(str){if(/^(こんにちは|こんばんは)$/.test(str))return str==='こんにちは'?'konnichiwa':'konbanwa';const s=toHira(str);let out='';
+  for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+    if(c==='っ'){const nx=romaji(s.slice(i+1,i+3));out+=nx?(nx.startsWith('ch')?'t':nx[0]):'';continue}
+    if(c==='ー'){const m=out.match(/[aeiou](?!.*[aeiou])/);out+=m?m[0]:'';continue}
+    let r=HR[c];if(r===undefined){out+=c;continue}
+    if(n&&'ゃゅょ'.includes(n)){const v={'ゃ':'a','ゅ':'u','ょ':'o'}[n];r=/^(sh|ch|j)i$/.test(r)?r.slice(0,-1)+v:r.slice(0,-1)+'y'+v;i++}
+    if(c==='ん'&&n&&('あいうえおやゆよ'.includes(n)))r="n'";
+    out+=r}return out}
+const PART_R={'は':'wa','へ':'e','を':'o'};
+function tokRomaji(o){if(!o.l&&PART_R[o.s])return PART_R[o.s];if(o.l===o.s&&PART_R[o.s])return PART_R[o.s];return romaji(o.r||o.s)}
+const KG=[['あいうえお','Vogais'],['かきくけこ','K'],['さしすせそ','S'],['たちつてと','T'],['なにぬねの','N'],['はひふへほ','H'],['まみむめも','M'],['やゆよ','Y'],['らりるれろ','R'],['わをん','W e N'],['がぎぐげご','G (com ゛)'],['ざじずぜぞ','Z (com ゛)'],['だぢづでど','D (com ゛)'],['ばびぶべぼ','B (com ゛)'],['ぱぴぷぺぽ','P (com ゜)']];
+const kch=c=>L.kset==='k'?toKata(c):c;
+const kscore=c=>(L.kana||{})[(L.kset||'h')+c]||0;
+function unlocked(){let n=1;for(let g=0;g<KG.length;g++){if([...KG[g][0]].every(c=>kscore(c)>=3))n=g+2;else break}return Math.min(n,KG.length)}
+let kq=null;
+function newQ(){const U=unlocked();const pool=KG.slice(0,U).flatMap(g=>[...g[0]]);
+  const w=pool.map(c=>({c,w:1/(1+kscore(c))+(KG[U-1][0].includes(c)?.6:0)}));let r=Math.random()*w.reduce((a,b)=>a+b.w,0);let c=w[0].c;for(const x of w){r-=x.w;if(r<=0){c=x.c;break}}
+  if(kq&&kq.c===c&&pool.length>1)return newQ();
+  const ans=HR[c];const others=[...new Set(KG.flatMap(g=>[...g[0]]).map(x=>HR[x]).filter(x=>x!==ans))].sort(()=>Math.random()-.5).slice(0,3);
+  kq={c,ans,opts:[ans,...others].sort(()=>Math.random()-.5),picked:null}}
+function renderKana(){if(!L.kana)L.kana={};if(!kq)newQ();const U=unlocked();const kat=L.kset==='k';
+  const learned=KG.flatMap(g=>[...g[0]]).filter(c=>kscore(c)>=3).length,total=KG.reduce((a,g)=>a+g[0].length,0);
+  $('main').innerHTML=`${guide('hog',U<=1&&!learned?`Oi! Eu sou o Pip. Vamos aprender <strong>hiragana</strong> começando pelas 5 vogais. Toque na tabela para ouvir e pratique no quiz.`:`Você já aprendeu ${learned} de ${total} ${kat?'katakana':'hiragana'}. Acerte cada caractere 3 vezes para abrir o próximo grupo.`)}
+<div class="bar"><div class="langsw seg" role="group" aria-label="Alfabeto"><button data-kset="h" aria-pressed="${!kat}" lang="ja">ひらがな hiragana</button><button data-kset="k" aria-pressed="${kat}" lang="ja">カタカナ katakana</button></div></div>
+<div class="card kq"><div class="note">Que som é este?</div><div class="kbig" lang="ja">${kch(kq.c)}</div>
+<div class="kopts">${kq.opts.map(o=>`<button data-kopt="${o}" class="${kq.picked?(o===kq.ans?'right':o===kq.picked?'wrong':''):''}"${kq.picked?' disabled':''}>${o}</button>`).join('')}</div>
+${kq.picked?`<div class="bar" style="justify-content:center"><button class="pri" id="knext">Próximo</button></div>`:''}</div>
+<h3>Tabela</h3><p class="note">Grupos abertos: ${U} de ${KG.length}. Toque para ouvir.</p>
+<div class="kgrid">${KG.map((g,gi)=>`<div class="krow${gi>=U?' locked':''}"><span class="kl">${g[1]}</span>${[...g[0]].map(c=>`<button class="kc${kscore(c)>=3?' ok':''}" data-ksay="${c}"${gi>=U?' disabled':''} lang="ja">${kch(c)}<small>${HR[c]}</small></button>`).join('')}</div>`).join('')}</div>
+<p class="note">Dica: além do quiz, leia as histórias com a leitura em romaji. Quando um grupo ficar fácil, troque para kana no botão “Leitura”.</p>`}
+
+function wordClass(T,tk){const i=info(T,tk);if(i.name)return'';if((T.tap||[]).includes(i.l))return'w t';if((T.newWords||[]).includes(i.l))return'w n';const s=st(i.l);return s==='known'?'w':s==='learning'?'w l':'w u'}
+const furi=()=>L.furi===true?'kana':L.furi===false?'off':(L.furi||'kana');
+function tokHTML(T,tk,i,j){let inner=esc(tk.w);const m=furi();if(tk.o&&m==='romaji')inner=`<ruby>${esc(tk.w)}<rt class="ro">${esc(tokRomaji(tk.o))}</rt></ruby>`;else if(tk.o&&tk.o.r&&m==='kana'&&KANJI.test(tk.w))inner=`<ruby>${esc(tk.w)}<rt>${esc(tk.o.r)}</rt></ruby>`;return`<span class="${wordClass(T,tk)}" data-i="${i}" data-j="${j}">${inner}</span>`}
+const nwLabel=l=>{const r=readingOf(l);const ro=S.lang==='ja'?romaji(r||l):'';return`<span class="nw"><b>${esc(l)}</b>${r||ro?` <small>${esc(r)}${r&&ro?' · ':''}${esc(ro)}</small>`:''} · ${esc(DICT[l]?DICT[l].t:'')}</span>`};
+
+function renderRead(){const T=cur();const cov=coverage(T);const ja=S.lang==='ja';
+  const nwl=T.newWords||[];const nw=nwl.map(nwLabel).join('');
+  const lib=L.texts.slice().reverse().map(t=>`<li><button data-open="${esc(t.id)}"><span>${t.id===T.id?'<b>':''}${esc(t.title)}${t.id===T.id?'</b>':''}</span><small>${t.done?'<span class="done">lido ✓</span>':esc(t.theme||'')}</small></button></li>`).join('');
+  $('main').innerHTML=`<h2${ja?' lang="ja"':''}>${esc(T.title)}</h2>
+<div class="meta">${T.cefr?`<span class="lv">${esc(T.cefr)}</span> `:''}${esc(T.theme||'')} · conhece ${cov}%${T.done?' · <span class="done">lido ✓</span>':''}${T.news?` · <a href="${esc(T.news.u)}" target="_blank" rel="noopener">${esc(T.news.src)}</a>`:''}</div>
+<div class="rbar"><button class="pri" id="playBtn">▶ Ouvir</button><select id="rate" aria-label="Velocidade da fala">${[[0.7,'Lento'],[0.9,'Normal'],[1.05,'Rápido']].map(([v,l])=>`<option value="${v}"${S.rate==v?' selected':''}>${l}</option>`).join('')}</select><button id="ptBtn" aria-pressed="${showPt}" aria-label="Mostrar tradução">PT</button>${ja?`<button id="furiBtn" aria-label="Tipo de leitura">${{kana:'ふりがな',romaji:'Romaji',off:'Sem ajuda'}[furi()]}</button>`:''}</div>
+${nw?`<details class="nwd"><summary>${nwl.length} palavras novas nesta história</summary><div class="newwords">${nw}</div></details>`:''}
+<div class="page"><div class="text${showPt?' showpt':''}${ja?' ja':''}${ja&&furi()==='romaji'?' ro':''}"${ja?' lang="ja"':''}>${T.sentences.map((s,i)=>`<div class="sen" data-i="${i}">${sToks(s).map((t,j)=>t.w?tokHTML(T,t,i,j):esc(t.p)).join('')}<button class="say" data-say="${i}" aria-label="Ouvir frase e ver tradução">▶</button><div class="pt" lang="pt-BR">${esc(s.pt||'')}</div></div>`).join('')}</div></div>
+<div class="endbar">${T.done?'':'<button class="pri" id="finish">Terminei de ler</button>'}<button data-tab="new">${T.done?'Ler um texto novo':'Novo texto'}</button></div>
+<p class="note legend"><span class="w u">pontilhada</span> não conhece · <span class="w n">vermelha</span> nova · <span class="w l">amarela</span> aprendendo${T.done?'':'. Ao terminar, as palavras em que você não tocou viram conhecidas.'}</p>
+<details class="shelf"><summary>Estante · ${L.texts.length} textos</summary><ul class="lib">${lib}</ul></details>`}
+
+let mk='news';
+function renderNew(){const ja=S.lang==='ja';
+  const lvl=`<div class="cefr" role="radiogroup" aria-label="Nível QECR">${CEFR.map((c,i)=>`<button role="radio" aria-checked="${i===cefrIdx()}" data-cefr="${c}">${c}${ja?`<small>${CEFR_JLPT[i]}</small>`:''}</button>`).join('')}</div><details class="lvd"><summary>${cefrName()}: o que muda?</summary><p class="note">${esc(CEFR_DESC[S.lang][cefrIdx()])} Vale para histórias e notícias; o vocabulário vem da sua lista de palavras.</p></details>`;
+  const off=g=>keyPanel(g);
+  const news=sampleAvail?`${guide('fox',`Sorteio uma das 5 categorias e reescrevo uma notícia real ${ja?'do Japão':'da Alemanha'} no seu nível.`)}<div class="chips">${NEWS_CATS.map(([c,n])=>`<span class="chip tag${newsPick===n?' on':''}">${n}</span>`).join('')}</div>
+<button class="pri wide" id="genNews"${genBusy?' disabled':''}>${genBusy&&newsPick?'Sorteado: '+esc(newsPick)+'… escrevendo':'Sortear notícia'}</button>
+<p class="note">Notícias de ${NEWS_DATE} · lidas ${(L.newsSeen||[]).filter(id=>newsList().some(n=>n.id===id)).length} de ${newsList().length}</p>`:off('fox');
+  const story=sampleAvail?`${guide('owl',`Escolha um lugar de ${esc(LG.place)} e eu escrevo uma história com as palavras que você conhece.`)}<div class="chips">${LG.themes.map(t=>`<button class="chip" aria-pressed="${t===curTheme()}" data-theme-pick="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+<div class="field"><input id="customTheme" placeholder="Ou invente: o Pip perde a mochila…" maxlength="80"></div>
+<div class="row2"><select id="newN" aria-label="Palavras novas">${[3,5,8].map(n=>`<option value="${n}"${L.newN==n?' selected':''}>${n} novas</option>`).join('')}</select><select id="len" aria-label="Tamanho">${[[7,'Curta'],[10,'Média'],[15,'Longa']].map(([n,l])=>`<option value="${n}"${L.len==n?' selected':''}>${l}</option>`).join('')}</select></div>
+<button class="pri wide" id="gen"${genBusy?' disabled':''}>${genBusy?'Ottilie está escrevendo…':'Escrever história'}</button>
+<p class="note">Próximas palavras: ${nextNew(L.newN).map(l=>esc(l)+(readingOf(l)?` (${esc(readingOf(l))})`:'')).join(', ')}</p>`:off('owl');
+  $('main').innerHTML=`<div class="seg2" role="tablist"><button role="tab" data-mk="news" aria-selected="${mk==='news'}">Notícia</button><button role="tab" data-mk="story" aria-selected="${mk==='story'}">História</button></div>
+<div class="sec"><div class="lbl">Nível</div>${lvl}</div>
+<div class="sec">${mk==='news'?news:story}${genErr?`<p class="err">${esc(genErr)}</p>`:''}${mk==='news'?'':libHTML()}</div>`}
+
+function fmt(d){if(d<1)return'10 min';if(d<14)return Math.round(d)+' d';if(d<60)return Math.round(d/7)+' sem';return Math.round(d/30)+' meses'}
+function nextIvl(w,g){const i=w.ivl||0;return g===0?0:g===1?Math.max(1,i*1.2):g===2?(i?i*2.5:1):(i?i*3.5:4)}
+function renderRev(){const due=dueList();const learn=Object.keys(L.words).filter(l=>L.words[l].s==='learning');
+  if(!due.length){const nx=learn.map(l=>L.words[l].due||0).sort((a,b)=>a-b)[0];
+    $('main').innerHTML=`${guide('badger',learn.length?`${LG.ph.lesson} A aula acabou por hoje. Você tem ${learn.length} palavras aprendendo; a próxima revisão é ${nx-Date.now()<DAY?'hoje mais tarde':'em '+fmt((nx-Date.now())/DAY)}.`:'Ainda não tenho nada para perguntar. Toque em palavras enquanto lê: o Pip traz cada uma para a minha aula, com a frase onde apareceu.')}<p class="note">O melhor uso do tempo agora é ler mais uma história.</p><button class="pri" data-go="read">Voltar para ${esc(LG.place)}</button>`;return}
+  const l=due[0],w=L.words[l];const ex=w.ex||'';const f=w.f||l;const k=ex.indexOf(f);
+  const exH=k>=0?esc(ex.slice(0,k))+`<mark>${esc(f)}</mark>`+esc(ex.slice(k+f.length)):esc(ex);
+  const t=w.t||(DICT[l]&&DICT[l].t)||'';const rd=readingOf(l)||(w.rd&&f===l?w.rd:'');const ja=S.lang==='ja';
+  $('main').innerHTML=`${guide('badger',revOpen?`${LG.ph.ask} Seja honesto: quanto custou lembrar?`:'Na lousa de hoje: o que significa esta palavra?')}
+<div class="meta">${due.length} para revisar · ${L.reviews||0} revisões feitas</div>
+<div class="card"${ja?' lang="ja"':''}>${ja?`<div class="rd">${esc(rd)}${rd?' · ':''}${esc(romaji(rd||l))}</div>`:rd?`<div class="rd">${esc(rd)}</div>`:''}<div class="lem${ja?' ja':''}">${esc(l)}</div>${ex?`<div class="ex${ja?' ja':''}">${exH}</div>`:''}
+<div class="bar" style="justify-content:center"><button id="sayCard">▶ Ouvir</button>${revOpen?'':'<button class="pri" id="reveal">Mostrar resposta</button>'}</div>
+${revOpen?`<div class="ans" lang="pt-BR"><div class="tr">${esc(t)}</div>${w.exPt?`<div class="note">${esc(w.exPt)}</div>`:''}
+<div class="grades">${[['Errei',0],['Difícil',1],['Bom',2],['Fácil',3]].map(([n,g])=>`<button data-grade="${g}">${n}<small>${fmt(nextIvl(w,g))}</small></button>`).join('')}</div></div>`:''}</div>
+<p class="note" style="margin-top:14px">Quando o intervalo passa de 3 semanas, a palavra vira “conhecida”.</p>`}
+
+function renderWords(){const bands=[];for(let i=0;i<FREQ.length;i+=100)bands.push(FREQ.slice(i,i+100));const ja=S.lang==='ja';
+  $('main').innerHTML=`${guide('owl',`Esta é a minha estante: as ${FREQ.length} palavras mais usadas do ${LG.name}, em prateleiras de 100. As primeiras prateleiras cobrem a maior parte de qualquer texto. Toque numa palavra para marcar ou desmarcar.`)}
+${bands.map((b,i)=>{const k=b.filter(w=>st(w)==='known').length,lr=b.filter(w=>st(w)==='learning').length;return`<div class="band"><button data-band="${i}" aria-expanded="${openBand===i}"><div class="top"><span>Prateleira ${i+1} · palavras ${i*100+1}–${i*100+b.length}</span><small>${k} conhecidas · ${lr} aprendendo</small></div><div class="meter"><i class="k" style="width:${k/b.length*100}%"></i><i class="lr" style="width:${lr/b.length*100}%"></i></div></button>
+${openBand===i?`<div class="words"${ja?' lang="ja"':''}>${b.map(w=>`<button class="wc ${st(w)}" data-wc="${esc(w)}" title="${esc(DICT[w].t)}">${esc(w)}${ja?`<small>${esc(readingOf(w)?readingOf(w)+' · ':'')}${esc(romaji(readingOf(w)||w))}</small>`:''}</button>`).join('')}</div><div class="bar"><button data-bandall="${i}">Marcar prateleira toda como conhecida</button></div>`:''}</div>`}).join('')}
+<h3>Ajustes</h3><div class="bar">${AI.key?`<span>Gemini conectado (${esc(AI.model||'')})</span><button id="aiRemove">Remover chave</button>`:`<span>Gemini não conectado</span><button data-go="new">Conectar</button>`}</div><div class="bar">${confirmReset?`<span>Apagar todo o progresso em ${LG.name}?</span><button class="pri" id="resetYes">Sim, apagar</button><button id="resetNo">Cancelar</button>`:`<button id="reset">Recomeçar ${LG.name} do zero</button>`}</div>`}
+
+// ---------- Word sheet (Pip) ----------
+let sheetCtx=null;
+function openSheet(i,j){const T=cur();const s=T.sentences[i];const tk=sToks(s)[j];const w=tk.w;const inf=info(T,tk);if(inf.name)return;
+  const tap=T.tap||(T.tap=[]);const state=st(inf.l);
+  if(state!=='known'&&!tap.includes(inf.l)){tap.push(inf.l);addLearning(inf.l,w,s,inf.t,inf.rd)}
+  sheetCtx={i,j,l:inf.l};const now=st(inf.l);
+  const pipSays=now==='known'?'Esta você já conhece!':pick(['Guardei na minha mochila!','Achei uma palavra nova!','Essa vai para a aula do professor Brummel.']);
+  const rd=inf.rd||(w===inf.l?readingOf(inf.l):'');const lrd=readingOf(inf.l);
+  $('sheetIn').innerHTML=`<div class="hd">${pic('hog')}<div><div class="note"><b>Pip:</b> ${esc(pipSays)}</div>${S.lang==='ja'?`<div class="rd">${esc(rd)}${rd?' · ':''}${esc(tokRomaji(tk.o))}</div>`:rd?`<div class="rd">${esc(rd)}</div>`:''}<div class="wd"${S.lang==='ja'?' lang="ja"':''}>${esc(w)}${inf.l.toLowerCase()!==w.toLowerCase()?` <span class="note">→ ${esc(inf.l)}${lrd&&inf.l!==w?` (${esc(lrd)})`:''}</span>`:''}</div></div></div>
+<div class="gl">${esc(inf.t)}</div><div class="note">${inf.r?`nº ${inf.r} na lista de frequência`:'fora da lista de frequência'}</div>
+<div class="row"><button id="sayW">▶ Ouvir</button>${now==='known'?'<button id="relearn">Revisar de novo</button>':'<button id="knowIt">Já sei esta</button>'}<button class="pri" id="closeSheet">Fechar</button></div>`;
+  $('sheet').classList.add('on');save();renderStats();rerenderText();speak(w)}
+function closeSheet(){$('sheet').classList.remove('on');sheetCtx=null}
+function addLearning(l,f,s,t,rd){L.words[l]={s:'learning',ivl:0,due:Date.now(),f,ex:sText(s),exPt:s.pt,t};if(rd)L.words[l].rd=rd}
+function rerenderText(){const T=cur();document.querySelectorAll('.text span[data-j]').forEach(el=>{const tk=sToks(T.sentences[+el.dataset.i])[+el.dataset.j];el.className=wordClass(T,tk)})}
+
+// ---------- Actions ----------
+function finish(){const T=cur();let k=0;const tap=new Set(T.tap||[]);
+  T.sentences.forEach(s=>sToks(s).forEach(t=>{if(!t.w)return;const i=info(T,t);if(i.name||tap.has(i.l))return;
+    if((T.newWords||[]).includes(i.l)){if(!st(i.l))addLearning(i.l,t.w,s,i.t,i.rd);return}
+    if(!st(i.l)&&DICT[i.l]){L.words[i.l]={s:'known'};k++}}));
+  T.done=true;save();render();toast(k?`${LG.ph.done} +${k} palavras conhecidas.`:`${LG.ph.fin} Mais uma história lida.`,'fox')}
+
+
+// ---------- CEFR sublevels ----------
+const CEFR=['A1.1','A1.2','A2.1','A2.2','B1.1','B1.2','B2.1','B2.2'];
+const CEFR_OUT=[1,2,3,4,6,8,12,20];
+const CEFR_JLPT=['N5 inicial','N5','N5–N4','N4','N3 inicial','N3','N2 inicial','N2'];
+const CEFR_DESC={de:[
+ 'Frases de 4 a 7 palavras. Só presente, sein/haben e verbos regulares. Perguntas simples. Sem orações subordinadas. Quase só nominativo e acusativo.',
+ 'Frases de 5 a 9 palavras. Presente, verbos modais, verbos separáveis e imperativo. Dativo simples. Ligue frases só com und, aber, oder.',
+ 'Frases de 6 a 10 palavras. Perfekt para o passado, dativo, comparativo. Pode usar weil e dass de vez em quando.',
+ 'Frases de 7 a 12 palavras. Perfekt e Präteritum de sein, haben e modais. Subordinadas com weil, dass, wenn. Verbos reflexivos.',
+ 'Frases de 8 a 14 palavras. Präteritum narrativo, orações relativas, Konjunktiv II (würde, hätte, wäre), conectores como deshalb, trotzdem.',
+ 'Frases de 10 a 16 palavras. Voz passiva no presente, infinitivo com zu, obwohl, damit, während. Vocabulário um pouco mais variado.',
+ 'Frases de 12 a 20 palavras. Passiva em vários tempos, Konjunktiv I para discurso indireto, particípios como adjetivos, algumas nominalizações.',
+ 'Estilo jornalístico e literário natural, como para falantes nativos, mas claro. Expressões idiomáticas e estruturas complexas são permitidas.'],
+ja:[
+ 'Frases muito curtas. Só です/ます no presente, X は Y です, あります/います, perguntas com か. Sem orações subordinadas.',
+ 'Frases curtas. ます no passado e na negativa (ました, ません, ませんでした), partículas に, で, を, へ, 〜たい, 〜ましょう.',
+ 'Forma て, 〜ている, 〜てください, adjetivos no passado, 〜から (porque). Ainda principalmente です/ます.',
+ 'Forma simples (dicionário/ta/nai) nos diálogos, 〜と思う, 〜たり〜たり, comparações (より, いちばん), 〜ほうがいい.',
+ 'Orações relativas que modificam substantivos, 〜ので, 〜のに, forma potencial, 〜ことができる, 〜ようになる.',
+ 'Voz passiva, 〜そう, 〜らしい, 〜ように, 〜ば/〜たら condicionais. Vocabulário um pouco mais variado.',
+ 'Causativa, 敬語 leve (いらっしゃる, おっしゃる), conectores formais (しかし, そのため), estilo de notícia em です/ます.',
+ 'Estilo de jornal e de literatura natural para nativos (pode usar である no texto informativo), mas claro.']};
+function defaultCefr(){const v=L.lvl;if(S.lang==='ja'){return v>=200?3:v>=120?2:v>=60?1:0}return v>=400?4:v>=250?2:v>=100?1:0}
+const cefrIdx=()=>{const i=CEFR.indexOf(L.cefr);return i>=0?i:defaultCefr()};
+const cefrName=()=>CEFR[cefrIdx()];
+const cefrRule=()=>`- Nível ${cefrName()} (QECR${S.lang==='ja'?', aprox. JLPT '+CEFR_JLPT[cefrIdx()]:''}): ${CEFR_DESC[S.lang][cefrIdx()]} Respeite este nível com rigor na gramática e no tamanho das frases.`;
+const outN=()=>CEFR_OUT[cefrIdx()];
+
+function promptFor(th,A,nw){
+  if(S.lang==='ja')return`Você escreve textos graduados de japonês para um falante de português do Brasil (input compreensível).
+O mundo: Kazemori (風森村), um vilarejo japonês pequeno entre arrozais, florestas de cedro e montanhas, aconchegante e com um toque de magia, como um filme de animação gentil. Moradores (use de 1 a 3 por história): ミミ (raposinha carteira, curiosa e animada), ピップ (ouriço pequeno que coleciona palavras numa mochila, tímido e engraçado), オティリエ (coruja bibliotecária, calma, adora chá), ブルンメル先生 (texugo velho de óculos, professor resmungão mas carinhoso).
+Escreva uma história curta e coerente sobre: "${th}".
+Regras:
+- Exatamente ${L.len} frases ${cefrIdx()<4?'curtas ':''}no estilo です/ます, com um pouco de diálogo entre 「」 e um final simpático.
+- Use QUASE SÓ palavras desta lista (forma de dicionário; qualquer conjugação vale): ${A.join('、')}.
+- Use obrigatoriamente, pelo menos 2 vezes cada, em contextos que deixem o sentido claro: ${nw.join('、')}.
+- Nomes, números, partículas e auxiliares (ます, ました, ません, ましょう, たい, ている) são permitidos. Fora isso, no máximo ${outN()} palavras fora da lista.
+${cefrRule()}
+- Escreva com os kanji habituais (a leitura vai em "r"), não tudo em kana.
+Responda SOMENTE com JSON válido, sem comentários:
+{"title":"título em japonês","sentences":[{"toks":[{"s":"superfície","r":"leitura em hiragana (só se tiver kanji)","l":"forma de dicionário","t":"tradução curta pt-BR no contexto"}],"pt":"tradução natural pt-BR"}]}
+Segmentação: cada palavra é um token; partículas (は が を に で の と も へ か ね よ から まで) são tokens separados; verbo ou adjetivo conjugado junto com ます/ました/ません/ましょう/たい/ている forma UM token, com "l" na forma de dicionário (ex.: "行きました" → l "行く"); です é um token. Pontuação (、。！？「」) vira token só com "s". Em "l" use exatamente a grafia da lista quando a palavra estiver nela. Nomes próprios → "l":"_name". A concatenação dos "s" deve reproduzir a frase exata, sem espaços.`;
+  return`Você escreve textos graduados de alemão para um falante de português do Brasil (input compreensível).
+O mundo: Mooswald, um vilarejo pequeno entre colinas verdes, florestas e um lago, com clima aconchegante e um toque de magia, como um filme de animação gentil. Moradores fixos (use de 1 a 3 deles por história):
+- Mimi, uma raposinha (Fuchs) que é a carteira do vilarejo; curiosa e animada.
+- Pip, um ouriço (Igel) pequeno que coleciona palavras numa mochila; tímido e engraçado.
+- Ottilie, uma coruja (Eule) bibliotecária; calma e sábia, adora chá.
+- Herr Brummel, um texugo (Dachs) velho, professor da escola; resmungão mas carinhoso, usa óculos.
+Escreva uma história curta e coerente em alemão sobre: "${th}".
+Regras:
+- Exatamente ${L.len} frases ${cefrIdx()<4?'curtas e ':''}naturais. Inclua um pouco de diálogo.
+- Use QUASE SÓ palavras desta lista de lemas permitidos (qualquer forma flexionada vale): ${A.join(', ')}.
+- Use obrigatoriamente estas palavras novas, cada uma pelo menos 2 vezes, em contextos que deixem o sentido claro: ${nw.join(', ')}.
+- Nomes dos personagens, Fuchs, Igel, Eule, Dachs e números são permitidos. Fora isso, no máximo ${outN()} palavras fora da lista no texto inteiro.
+${cefrRule()}
+- Repita vocabulário; o texto deve ser fácil e agradável de ler, com um final simpático.
+Responda SOMENTE com JSON válido, sem comentários:
+{"title":"título em alemão","sentences":[{"de":"frase","pt":"tradução natural pt-BR"}],"gloss":{"forma":{"l":"lema","t":"tradução curta pt-BR no contexto"}}}
+Em "gloss" inclua TODAS as formas de palavras distintas do texto, com a chave em minúsculas. Lema: use exatamente a grafia da lista quando a palavra estiver nela (substantivos com maiúscula, ex. "Jahr"); artigos → "der" ou "ein"; im/am/zum/zur/vom/beim/ins → a preposição base; mich/mir → "ich"; dich/dir → "du"; ihn/ihm → "er"; uns → "wir"; possessivos flexionados → "mein", "dein", "sein", "ihr", "unser"; nomes próprios (Mimi, Pip, Ottilie, Brummel, Herr Brummel, Mooswald…) → "_name".`}
+
+function parseStory(J,th,nw){
+  if(!J||!Array.isArray(J.sentences)||!J.sentences.length)throw{code:'bad'};
+  const base={id:'t'+Date.now(),title:String(J.title||th),theme:th,created:Date.now(),newWords:nw,gloss:{}};
+  if(S.lang==='ja'){base.sentences=J.sentences.map(s=>({pt:String(s.pt||''),toks:(Array.isArray(s.toks)?s.toks:[]).map(o=>{const x={s:String((o&&o.s)||'').replace(/\s+/g,'')};if(!x.s)return null;if(PUNCT.test(x.s)){x.p=1;return x}if(o.r&&o.r!==o.s)x.r=String(o.r);if(o.l)x.l=String(o.l);if(o.t)x.t=String(o.t);return x}).filter(Boolean)})).filter(s=>s.toks.length);}
+  else{for(const k in (J.gloss||{}))base.gloss[k.toLowerCase()]=J.gloss[k];base.sentences=J.sentences.map(s=>({de:String(s.de||''),pt:String(s.pt||'')})).filter(s=>s.de)}
+  if(!base.sentences.length)throw{code:'bad'};return base}
+
+// ---------- News snapshot (facts paraphrased; update on request) ----------
+const NEWS_DATE='24/11/2026 (tarde)';
+const NEWS_CATS=[['pol','Política'],['eco','Economia'],['sci','Ciência'],['cul','Cultura'],['spo','Esporte']];
+const NEWS=[
+{id:'d2411b1',c:'pol',h:'Menos carros roubados na Alemanha',f:'Os roubos de carros na Alemanha diminuíram bastante, segundo uma notícia de 24/11/2026.',src:'ZDFheute',u:'https://www.zdfheute.de/newsticker/schlagzeilen-100.html'},
+{id:'d2411b2',c:'pol',h:'Violência digital contra mulheres',f:'A presidente do Bundestag, Julia Klöckner, alertou em 24/11/2026 para a violência digital contra mulheres e o ódio na internet. Ela disse que as plataformas precisam agir.',src:'ZDFheute',u:'https://www.zdfheute.de/newsticker/schlagzeilen-100.html'},
+{id:'d2411b3',c:'pol',h:'Trump e Kim não vão se encontrar',f:'O presidente dos EUA, Donald Trump, e o líder da Coreia do Norte, Kim Jong Un, afinal não vão se encontrar, segundo a Euronews em 24/11/2026.',src:'Euronews (alemão)',u:'https://de.euronews.com/video/2026/11/24/nachrichten-des-tages-24-november-2026-morgenausgabe'},
+{id:'d2411b4',c:'eco',h:'Índice ifo sobe para 90,6 pontos',f:'O clima de negócios nas empresas alemãs melhorou um pouco em novembro de 2026. O índice ifo subiu de 90,2 para 90,6 pontos, um pouco acima do esperado (90,5). A avaliação da situação atual subiu para 89,4 pontos; as expectativas para os próximos meses ficaram iguais, em 91,6.',src:'AD HOC NEWS / dts',u:'https://www.ad-hoc-news.de/wirtschaft/ifo-geschaeftsklima-steigt-im-november-auf-90-6-punkte/70549029'},
+{id:'d2411b5',c:'eco',h:'Volkswagen e IG Metall começam a negociar em Emden',f:'Em 24/11/2026, a Volkswagen e o sindicato IG Metall começaram as negociações sobre salários. O começo das conversas foi em Emden, no norte da Alemanha.',src:'ZDFheute',u:'https://www.zdfheute.de/newsticker/schlagzeilen-100.html'},
+{id:'d2411b6',c:'eco',h:'A pior semana na bolsa desde abril de 2025',f:'Na semana passada, as bolsas caíram muito: o índice americano S&P 500 perdeu 8,6%, o Nasdaq 100 perdeu 10,4% e o índice alemão DAX perdeu 7,3%. Foi a pior semana desde abril de 2025. Na segunda-feira, as bolsas voltaram a subir.',src:'finanzen.at / Deutsche Börse',u:'https://www.finanzen.at/nachrichten/aktien/deutsche-boerse-news-ausverkauf-gestoppt-wochenausblick-1036792363'},
+{id:'d2411b7',c:'sci',h:'Pântanos e florestas contra a mudança do clima',f:'Um estudo da Agência Federal do Meio Ambiente da Alemanha (UBA) mostra que investir em turfeiras (pântanos) e florestas pode diminuir a mudança do clima. Mais de três quartos do que falta para cumprir as metas de clima no uso da terra podem ser alcançados por menos de 60 euros por tonelada de CO₂.',src:'wissenschaftaktuell.de / idw',u:'https://wissenschaftaktuell.de/'},
+{id:'d2411b8',c:'sci',h:'Luz vermelha como tratamento',f:'A luz vermelha é usada para deixar a pele mais lisa e jovem. Agora médicos também testam essa luz como tratamento contra a queda de cabelo e problemas de visão.',src:'wissenschaftaktuell.de / FAZ',u:'https://wissenschaftaktuell.de/'},
+{id:'d2411b9',c:'sci',h:'Sonda a caminho de Marte fotografa a Terra',f:'A sonda Escapade, da NASA, está a caminho de Marte. De uma distância de 62.000 quilômetros, ela fotografou a Terra, como uma foto de despedida.',src:'Berliner Zeitung (via Headtopics)',u:'https://de.headtopics.com/news/tv-tipps-am-dienstag-24-11-2026-90127818'},
+{id:'d2411b10',c:'cul',h:'Nova "Ariadne auf Naxos" na Ópera de Viena',f:'A Ópera Estatal de Viena apresenta uma nova montagem da ópera "Ariadne auf Naxos", de Richard Strauss. O diretor é Barrie Kosky, e o maestro é Franz Welser-Möst. A montagem tem muito humor e movimento no palco.',src:'klassik-begeistert.de',u:'https://klassik-begeistert.de/die-dienstag-presse-24-november-2026-klassik-begeistert-de-24-november-2026/'},
+{id:'d2411b11',c:'cul',h:'"O Capitão de Köpenick" em Ludwigshafen',f:'O Berliner Ensemble apresenta no teatro Pfalzbau, em Ludwigshafen, uma leitura encenada da comédia "Der Hauptmann von Köpenick", de Carl Zuckmayer (1931). A peça, baseada numa história real, ri do militarismo na Alemanha depois da Primeira Guerra. Uma das apresentações é no domingo, 6/12/2026, às 18h.',src:'MRN-News',u:'https://www.mrn-news.de/2026/11/24/ludwigshafen-pfalzbau-der-hauptmann-von-koepenick-663309/'},
+{id:'d2411b12',c:'cul',h:'Prêmio Nestroy: dois prêmios para Jelinek',f:'Em Viena, foi entregue o Prêmio Nestroy de teatro. A peça "Unter Tieren", de Elfriede Jelinek, ganhou dois prêmios. O Burgtheater foi o teatro mais premiado, mas o júri premiou muitos teatros diferentes.',src:'Online Merker',u:'https://onlinemerker.com/die-dienstag-presse-24-november-2026/'},
+{id:'d2411b13',c:'spo',h:'LASK joga no frio da Noruega',f:'Em 24/11/2026, o time austríaco LASK joga pela Champions League contra o Bodø/Glimt, campeão da Noruega. O jogo é no norte do país, com condições muito difíceis de frio.',src:'klassik-begeistert.de (resumo de imprensa)',u:'https://klassik-begeistert.de/die-dienstag-presse-24-november-2026-klassik-begeistert-de-24-november-2026/'},
+{id:'d2411b14',c:'spo',h:'Augsburg e Freiburg vencem na Bundesliga',f:'Na 10ª rodada da Bundesliga, o FC Augsburg venceu o Mainz 05 por 3 a 1. O SC Freiburg ganhou do Elversberg por 1 a 0, com gol de Igor Matanovic aos 68 minutos.',src:'fussballnationalmannschaft.net',u:'https://www.fussballnationalmannschaft.net/fussball-heute-am-22-11-2026-3-123337095.html'},
+{id:'d2411b15',c:'spo',h:'Alcaraz vence Zverev e ganha o ATP Finals',f:'O espanhol Carlos Alcaraz ganhou pela primeira vez o torneio de fim de ano dos melhores tenistas (ATP Finals), em Turim. Na final, ele venceu o alemão Alexander Zverev, número um do mundo, por 6/2 e 7/6.',src:'Sina Sports',u:'https://k.sina.com.cn/article_7857201856_1d45362c001908vydq.html'}];
+const NEWS_JA=[
+{id:'j2411b1',c:'pol',h:'Oposição propõe dinheiro em vez de corte de imposto',f:'O Partido Constitucional Democrático do Japão apresentou em 24/11/2026 uma proposta alternativa sobre a redução do imposto sobre o consumo. A ideia inclui dar 50.000 ienes às famílias que não pagam imposto de renda.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=pol_archive_0'},
+{id:'j2411b2',c:'pol',h:'Acesso indevido a sistema do governo',f:'Houve um acesso não autorizado a um sistema de computadores do governo japonês, e arquivos vazaram. O ministro digital, Toshiharu Furukawa, disse que leva o caso muito a sério, mas que o sistema não guardava informações muito secretas.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=pol_archive_0'},
+{id:'j2411b3',c:'pol',h:'Câmara Baixa vai distribuir documentos on-line',f:'A Câmara dos Representantes do Japão decidiu distribuir seus documentos pela internet, em vez de papel.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/article?k=2026112400756&g=pol'},
+{id:'j2411b4',c:'eco',h:'JR East quer ampliar o uso do cartão Suica',f:'A companhia de trens JR East quer usar o cartão Suica em mais lugares. A empresa também trocou o personagem do cartão e prepara catracas que funcionam sem encostar o cartão.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/c?g=eco'},
+{id:'j2411b5',c:'eco',h:'Hokkaido busca turistas na Alemanha',f:'Hokkaido fez um seminário na Alemanha para atrair turistas. A região mostrou a sua natureza e quer mais visitantes no verão.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/c?g=eco'},
+{id:'j2411b6',c:'eco',h:'Fim dos pedidos de subsídio para carros elétricos',f:'O ministro da Economia, Ryosei Akazawa, disse que os pedidos de subsídio para carros elétricos foram encerrados e que o governo quer diminuir o tempo sem subsídio.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b7',c:'sci',h:'Inverno mais quente e com pouca neve',f:'A Agência Meteorológica do Japão divulgou a previsão para os próximos três meses: o inverno deve ser mais quente que o normal, com pouca neve no lado do Mar do Japão e mais chuva no lado do Pacífico.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b8',c:'sci',h:'Japão treina para um caso de ebola',f:'O governo japonês fez em 24/11/2026 o primeiro treinamento no país simulando um caso de febre hemorrágica ebola, depois da emergência na República Democrática do Congo. A primeira-ministra Takaichi pediu preparação também em tempos normais.',src:'NHK / Jiji Press',u:'https://news.web.nhk/newsweb/genre/politics'},
+{id:'j2411b9',c:'sci',h:'Jovens independentes, mas com ajuda dos pais',f:'Uma pesquisa com jovens trabalhadores da Geração Z no Japão mostrou que 70% dos que se dizem "independentes" recebem ajuda dos pais.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b10',c:'cul',h:'Salão principal do Castelo de Shuri aberto ao público',f:'Em Okinawa, o salão principal do Castelo de Shuri, reconstruído, foi aberto ao público. Os visitantes disseram que ele é "lindo" e que estão "felizes".',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b11',c:'cul',h:'Desfile de samurais para os 900 anos de Chiba',f:'A cidade de Chiba fez um desfile de guerreiros (samurais) para celebrar os 900 anos de Chiba.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b12',c:'cul',h:'Sapporo renova as luzes de inverno',f:'A cidade de Sapporo, em Hokkaido, renovou a sua iluminação de inverno.',src:'Jiji Press (時事通信)',u:'https://www.jiji.com/jc/archives?g=soc_archive_0'},
+{id:'j2411b13',c:'spo',h:'Golfista Abe conquista vaga no circuito americano',f:'A golfista japonesa Abe conseguiu, numa disputa muito apertada, uma vaga no circuito feminino de golfe dos EUA. Era um sonho de dois anos.',src:'Jiji Press (時事通信)',u:'https://sp.m.jiji.com/'},
+{id:'j2411b14',c:'spo',h:'Hideki Matsuyama é o 29º do mundo',f:'No ranking mundial de golfe masculino, o japonês Hideki Matsuyama está em 29º lugar.',src:'Jiji Press (時事通信)',u:'https://sp.m.jiji.com/'},
+{id:'j2411b15',c:'spo',h:'Sint-Truiden empata no último minuto',f:'O time belga Sint-Truiden, conhecido no Japão por ter jogadores japoneses, empatou por 2 a 2 com o Charleroi. O gol de empate saiu aos 90 minutos.',src:'スポーツナビ (Sports Navi)',u:'https://soccer.yahoo.co.jp/ws/'}];
+const newsList=()=>S.lang==='ja'?NEWS_JA:NEWS;
+const catName=c=>(NEWS_CATS.find(x=>x[0]===c)||[,''])[1];
+function newsPrompt(n,A,nw){const ja=S.lang==='ja';
+  const core=`Escreva uma NOTÍCIA curta e graduada em ${ja?'japonês':'alemão'} para um estudante (falante de português do Brasil), como um jornal fácil para aprendizes.
+Fatos (use SÓ estes fatos; não invente nada, não acrescente opinião):
+"${n.f}"
+Regras:
+- ${Math.max(6,Math.min(L.len,10))} frases ${cefrIdx()<4?'curtas e ':''}claras, no estilo de notícia, sem diálogo.${ja?(cefrIdx()<7?' Estilo です/ます.':''):(cefrIdx()<4?' Evite subordinadas longas.':'')}
+- Use QUASE SÓ palavras desta lista (${ja?'forma de dicionário':'lemas'}; qualquer forma flexionada vale): ${A.join(ja?'、':', ')}.
+- Use estas palavras novas, pelo menos 1 vez cada, se couberem naturalmente: ${nw.join(ja?'、':', ')}.
+- Nomes de pessoas, lugares, empresas, números e datas são permitidos. Fora isso, use no máximo ${outN()+3} palavras que não estejam na lista${cefrIdx()<4?', e explique as palavras-chave do tema com palavras simples no próprio texto':''}.
+${cefrRule()}
+- O título deve ser curto.`;
+  return ja?core+`
+Responda SOMENTE com JSON válido, sem comentários:
+{"title":"título em japonês","sentences":[{"toks":[{"s":"superfície","r":"leitura em hiragana (só se tiver kanji)","l":"forma de dicionário","t":"tradução curta pt-BR no contexto"}],"pt":"tradução natural pt-BR"}]}
+Segmentação: cada palavra é um token; partículas são tokens separados; verbo/adjetivo conjugado com ます/ました/ません/たい/ている forma UM token com "l" na forma de dicionário; です é um token. Pontuação vira token só com "s". Em "l" use a grafia da lista quando existir. Nomes próprios (pessoas, lugares, empresas, times) → "l":"_name", com leitura em "r" se tiverem kanji. A concatenação dos "s" deve reproduzir a frase exata, sem espaços.`
+  :core+`
+Responda SOMENTE com JSON válido, sem comentários:
+{"title":"título em alemão","sentences":[{"de":"frase","pt":"tradução natural pt-BR"}],"gloss":{"forma":{"l":"lema","t":"tradução curta pt-BR no contexto"}}}
+Em "gloss" inclua TODAS as formas de palavras distintas do texto, com a chave em minúsculas. Lema: use exatamente a grafia da lista quando a palavra estiver nela (substantivos com maiúscula); artigos → "der" ou "ein"; im/am/zum/zur/vom/beim/ins → a preposição base; mich/mir → "ich"; dich/dir → "du"; ihn/ihm → "er"; uns → "wir"; possessivos flexionados → "mein", "dein", "sein", "ihr", "unser"; nomes próprios (pessoas, lugares, empresas, times) → "_name".`}
+
+async function generate(newsMode){if(genBusy)return;const custom=($('customTheme')&&$('customTheme').value.trim())||'';let th=custom||curTheme(),N=null;
+  if(newsMode){const seen=new Set(L.newsSeen||[]);const c=NEWS_CATS[Math.floor(Math.random()*NEWS_CATS.length)][0];const NL=newsList();let pool=NL.filter(n=>n.c===c&&!seen.has(n.id));if(!pool.length)pool=NL.filter(n=>n.c===c);N=pool[Math.floor(Math.random()*pool.length)];th='Notícia · '+catName(N.c);newsPick=catName(N.c)}
+  genBusy=true;genErr='';render();const lang=S.lang;
+  try{if(!AI.key){sampleAvail=false;throw{code:'none'}}const sample=p=>aiSample(p);
+    const A=[...allowed()];const nw=nextNew(L.newN);
+    const r=await sample(N?newsPrompt(N,A,nw):promptFor(th,A,nw),{modelTier:'default'});const txt=r.text||'';const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
+    if(S.lang!==lang)throw{code:'switched'};
+    const T=parseStory(JSON.parse(txt.slice(a,b+1)),th,nw);T.cefr=cefrName();if(N){T.news={c:N.c,src:N.src,u:N.u,h:N.h,date:NEWS_DATE};L.newsSeen=[...(L.newsSeen||[]).filter(x=>x!==N.id),N.id]}
+    L.texts.push(T);while(L.texts.length>12){const di=L.texts.findIndex(t=>t.done);L.texts.splice(di>=0?di:0,1)}
+    L.cur=T.id;showPt=false;tab='read';save();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>toast(N?'Notícia de '+catName(N.c)+' pronta!':'Pronto! Uma história nova na estante.',N?'fox':'owl'),300)}
+  catch(e){const c=e&&e.code;genErr=c==='bad_key'?'A chave do Gemini não funcionou. Troque-a em Palavras › Ajustes.':c==='net'?'Sem conexão com o Gemini. Tente de novo.':c==='rate_limited'?'O Gemini pediu uma pausa (limite do plano gratuito). Espere um minuto e tente de novo.':(c==='none'||c==='switched')?'':'A Ottilie se atrapalhou com esta história. Tente de novo.';}
+  genBusy=false;newsPick='';render()}
+
+function grade(g){const l=dueList()[0];if(!l)return;const w=L.words[l];const i=nextIvl(w,g);w.ivl=i;w.due=Date.now()+(g===0?6e5:i*DAY);if(i>=21)w.s='known';L.reviews=(L.reviews||0)+1;revOpen=false;save();render();toast(pick([LG.ph.miss,LG.ph.hard,LG.ph.good,LG.ph.great][g]),'badger')}
+
+function switchLang(c){if(c===S.lang||!LANGS[c])return;stopSpeak();closeSheet();S.lang=c;bind();tab='read';revOpen=false;openBand=0;confirmReset=false;genErr='';save();render();window.scrollTo({top:0,behavior:'smooth'})}
+
+document.addEventListener('click',e=>{const ln=e.target.closest('#askNews');if(ln){try{navigator.clipboard.writeText('Atualiza as notícias do Lesefutter: busca 15 notícias novas (3 por categoria: Política, Economia, Ciência, Cultura, Esporte) e republica o app.').then(()=>toast('Pedido copiado! Cole na conversa e envie.','fox'),()=>toast('Abra a conversa e escreva: atualiza as notícias','fox'))}catch(_){toast('Abra a conversa e escreva: atualiza as notícias','fox')}return}const b=e.target.closest('button,[data-j]');if(!b)return;const d=b.dataset;
+  if(d.lang&&b.tagName==='BUTTON')return switchLang(d.lang);
+  if(d.tab){tab=d.tab;stopSpeak();closeSheet();revOpen=false;render();window.scrollTo({top:0});return}
+  if(d.go){tab=d.go;render();return}
+  if(d.lvl==='z'){L.lvl=0;L.furi='romaji';tab='kana';save();render();toast('Comece pelas vogais comigo!','hog');return}
+  if(d.lvl!==undefined){const k=+d.lvl;FREQ.slice(0,k).forEach(w=>L.words[w]={s:'known'});L.lvl=k;save();render();return}
+  if(d.j!==undefined&&!b.matches('button')){openSheet(+d.i,+d.j);return}
+  if(b.id==='closeSheet')return closeSheet();
+  if(b.id==='sayW'&&sheetCtx)return speak(sToks(cur().sentences[sheetCtx.i])[sheetCtx.j].w);
+  if(b.id==='knowIt'&&sheetCtx){const T=cur();L.words[sheetCtx.l]={s:'known'};T.tap=(T.tap||[]).filter(x=>x!==sheetCtx.l);save();closeSheet();renderStats();rerenderText();return}
+  if(b.id==='relearn'&&sheetCtx){const T=cur();const s=T.sentences[sheetCtx.i];const tk=sToks(s)[sheetCtx.j];const inf=info(T,tk);addLearning(sheetCtx.l,tk.w,s,inf.t,inf.rd);(T.tap||(T.tap=[])).push(sheetCtx.l);save();closeSheet();renderStats();rerenderText();return}
+  if(b.id==='playBtn'){if(b.textContent.startsWith('■'))stopSpeak(),b.textContent='▶ Ouvir';else playFrom(0);return}
+  if(d.say!==undefined){const se=b.closest('.sen');if(se)se.classList.add('open');return playFrom(+d.say,true)}
+  if(d.pt!==undefined){b.closest('.sen').classList.toggle('open');return}
+  if(b.id==='ptBtn'){showPt=!showPt;render();return}
+  if(b.id==='furiBtn'){L.furi={romaji:'kana',kana:'off',off:'romaji'}[furi()];save();render();toast({romaji:'Romaji em cima de cada palavra.',kana:'Furigana (hiragana) em cima dos kanji.',off:'Sem ajuda. Ganbatte!'}[L.furi],'hog');return}
+  if(d.kset){L.kset=d.kset;kq=null;save();render();return}
+  if(d.ksay){speak(kch(d.ksay));return}
+  if(d.kopt){if(kq.picked)return;kq.picked=d.kopt;const k=(L.kset||'h')+kq.c;const ok=d.kopt===kq.ans;L.kana[k]=ok?(L.kana[k]||0)+1:Math.max(0,(L.kana[k]||0)-1);const before=unlocked();speak(kch(kq.c));save();render();if(ok&&unlocked()>before)toast('Grupo novo aberto: '+KG[unlocked()-1][1]+'!','hog');else toast(ok?pick(['Isso! '+kq.ans,'すごい！','Certo!']):'Era '+kq.ans+'. Tudo bem!','hog');return}
+  if(b.id==='knext'){newQ();render();return}
+  if(b.id==='finish')return finish();
+  if(d.open){L.cur=d.open;stopSpeak();save();render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(d.themePick){theme[S.lang]=d.themePick;document.querySelectorAll('[data-theme-pick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.themePick===d.themePick));return}
+  if(b.id==='aiSave')return saveKey();if(b.id==='aiRemove'){AI={};saveAI();sampleAvail=false;render();toast('Chave removida deste aparelho.','owl');return}if(d.lib)return openLib(d.lib);if(b.id==='gen')return generate();
+  if(b.id==='genNews')return generate(true);
+  if(d.mk){mk=d.mk;genErr='';render();return}
+  if(d.cefr){L.cefr=d.cefr;save();render();toast('Nível '+d.cefr+' para os próximos textos.','owl');return}
+  if(b.id==='reveal'){revOpen=true;render();return}
+  if(b.id==='sayCard'){const l=dueList()[0];if(l)speak(L.words[l].ex||l);return}
+  if(d.grade!==undefined)return grade(+d.grade);
+  if(d.band!==undefined){openBand=openBand===+d.band?-1:+d.band;render();return}
+  if(d.wc){const w=d.wc;if(st(w)==='known')delete L.words[w];else L.words[w]={s:'known'};save();render();return}
+  if(d.bandall!==undefined){FREQ.slice(+d.bandall*100,+d.bandall*100+100).forEach(w=>{if(st(w)!=='known')L.words[w]={s:'known'}});save();render();toast('Prateleira inteira guardada!','owl');return}
+  if(b.id==='reset'){confirmReset=true;render();return}
+  if(b.id==='resetNo'){confirmReset=false;render();return}
+  if(b.id==='resetYes'){S.langs[S.lang]=blankL(S.lang);bind();confirmReset=false;tab='read';save();render();return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rate'){S.rate=+t.value;save()}if(t.id==='newN'){L.newN=+t.value;save();render()}if(t.id==='len'){L.len=+t.value;save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+render();
+
+setSync('Progresso salvo neste aparelho');
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
