@@ -131,29 +131,62 @@ const $=s=>document.querySelector(s);
 const K=s=>s.split(' ').map(p=>p.split(':'));
 const W=a=>a.map(r=>r.split('|'));
 const S=[
- {n:'Hiragana basics',d:'Read your first 25 characters',c:'c1',L:[
+ {n:'Hiragana basics',d:'Read your first 25 characters',L:[
   {id:'hv',t:'Vowels',g:'あ',k:'kana',sc:'h',it:K('あ:a い:i う:u え:e お:o')},
   {id:'hk',t:'K row',g:'か',k:'kana',sc:'h',it:K('か:ka き:ki く:ku け:ke こ:ko')},
   {id:'hs',t:'S row',g:'さ',k:'kana',sc:'h',it:K('さ:sa し:shi す:su せ:se そ:so')},
   {id:'ht',t:'T row',g:'た',k:'kana',sc:'h',it:K('た:ta ち:chi つ:tsu て:te と:to')},
   {id:'hn',t:'N row',g:'な',k:'kana',sc:'h',it:K('な:na に:ni ぬ:nu ね:ne の:no')},
   {id:'hr',t:'Review',g:'ひ',k:'kana',sc:'h',rev:1,it:[]}]},
- {n:'First words',d:'Greet people, order food, count to ten',c:'c2',L:[
+ {n:'Hiragana complete',d:'The rest of the alphabet, plus voiced sounds',L:[
+  {id:'hh',t:'H row',g:'は',k:'kana',sc:'h',it:K('は:ha ひ:hi ふ:fu へ:he ほ:ho')},
+  {id:'hm',t:'M row',g:'ま',k:'kana',sc:'h',it:K('ま:ma み:mi む:mu め:me も:mo')},
+  {id:'hy',t:'Y, W and N',g:'や',k:'kana',sc:'h',it:K('や:ya ゆ:yu よ:yo わ:wa を:wo ん:n')},
+  {id:'hrr',t:'R row',g:'ら',k:'kana',sc:'h',it:K('ら:ra り:ri る:ru れ:re ろ:ro')},
+  {id:'hd',t:'G, Z and D',g:'が',k:'kana',sc:'h',it:K('が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo だ:da で:de ど:do')},
+  {id:'hb',t:'B and P',g:'ぱ',k:'kana',sc:'h',it:K('ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po')},
+  {id:'h2',t:'Full review',g:'ふ',k:'kana',sc:'h',rev:1,it:[]}]},
+ {n:'First words',d:'Greet people, order food, count to ten',L:[
   {id:'gr',t:'Greetings',g:'こ',k:'word',it:W(['こんにちは|konnichiwa|hello','おはよう|ohayou|good morning','ありがとう|arigatou|thank you','すみません|sumimasen|excuse me','さようなら|sayounara|goodbye','はい|hai|yes','いいえ|iie|no'])},
   {id:'fd',t:'Food & drink',g:'す',k:'word',it:W(['すし|sushi|sushi','みず|mizu|water','おちゃ|ocha|green tea','ごはん|gohan|rice, meal','さかな|sakana|fish','たまご|tamago|egg','にく|niku|meat'])},
-  {id:'nm',t:'Numbers',g:'いち',k:'word',it:W(['いち|ichi|1 · one','に|ni|2 · two','さん|san|3 · three','よん|yon|4 · four','ご|go|5 · five','ろく|roku|6 · six','なな|nana|7 · seven','はち|hachi|8 · eight','きゅう|kyuu|9 · nine','じゅう|juu|10 · ten'])}]},
- {n:'Katakana & sentences',d:'Foreign words and your first sentences',c:'c3',L:[
-  {id:'kv',t:'Katakana',g:'ア',k:'kana',sc:'k',it:K('ア:a イ:i ウ:u エ:e オ:o カ:ka キ:ki ク:ku ケ:ke コ:ko')},
+  {id:'nm',t:'Numbers',g:'いち',k:'word',it:W(['いち|ichi|1 · one','に|ni|2 · two','さん|san|3 · three','よん|yon|4 · four','ご|go|5 · five','ろく|roku|6 · six','なな|nana|7 · seven','はち|hachi|8 · eight','きゅう|kyuu|9 · nine','じゅう|juu|10 · ten'])},
+  {id:'fam',t:'Family',g:'か',k:'word',it:W(['かぞく|kazoku|family','おかあさん|okaasan|mother','おとうさん|otousan|father','あに|ani|older brother','あね|ane|older sister','おとうと|otouto|younger brother','いもうと|imouto|younger sister','ともだち|tomodachi|friend'])},
+  {id:'col',t:'Colours',g:'あか',k:'word',it:W(['あか|aka|red','あお|ao|blue','しろ|shiro|white','くろ|kuro|black','きいろ|kiiro|yellow','みどり|midori|green','ちゃいろ|chairo|brown'])}]},
+ {n:'Katakana',d:'The alphabet for foreign words',L:[
+  {id:'kv',t:'A and K',g:'ア',k:'kana',sc:'k',it:K('ア:a イ:i ウ:u エ:e オ:o カ:ka キ:ki ク:ku ケ:ke コ:ko')},
+  {id:'ks',t:'S and T',g:'サ',k:'kana',sc:'k',it:K('サ:sa シ:shi ス:su セ:se ソ:so タ:ta チ:chi ツ:tsu テ:te ト:to')},
+  {id:'kn',t:'N and H',g:'ナ',k:'kana',sc:'k',it:K('ナ:na ニ:ni ヌ:nu ネ:ne ノ:no ハ:ha ヒ:hi フ:fu ヘ:he ホ:ho')},
+  {id:'km',t:'M and Y',g:'マ',k:'kana',sc:'k',it:K('マ:ma ミ:mi ム:mu メ:me モ:mo ヤ:ya ユ:yu ヨ:yo')},
+  {id:'kr',t:'R, W and N',g:'ラ',k:'kana',sc:'k',it:K('ラ:ra リ:ri ル:ru レ:re ロ:ro ワ:wa ヲ:wo ン:n')},
+  {id:'k2',t:'Review',g:'カ',k:'kana',sc:'k',rev:1,it:[]},
   {id:'lw',t:'Loanwords',g:'パ',k:'word',it:W(['コーヒー|koohii|coffee','ラーメン|raamen|ramen','テレビ|terebi|TV','パン|pan|bread','アイス|aisu|ice cream','カメラ|kamera|camera','ホテル|hoteru|hotel'])},
-  {id:'se',t:'Sentences',g:'文',k:'sent',it:[
+  {id:'lw2',t:'More loanwords',g:'ゲ',k:'word',it:W(['ジュース|juusu|juice','ビール|biiru|beer','タクシー|takushii|taxi','バス|basu|bus','ゲーム|geemu|game','パソコン|pasokon|computer','アメリカ|amerika|America'])}]},
+ {n:'Everyday Japanese',d:'Time, places, animals, verbs and adjectives',L:[
+  {id:'tm',t:'Time',g:'いま',k:'word',it:W(['きょう|kyou|today','あした|ashita|tomorrow','きのう|kinou|yesterday','いま|ima|now','あさ|asa|morning','よる|yoru|night','まいにち|mainichi|every day'])},
+  {id:'pl',t:'Places',g:'えき',k:'word',it:W(['えき|eki|station','がっこう|gakkou|school','みせ|mise|shop','いえ|ie|house','トイレ|toire|toilet','びょういん|byouin|hospital','こうえん|kouen|park'])},
+  {id:'an',t:'Animals',g:'いぬ',k:'word',it:W(['いぬ|inu|dog','ねこ|neko|cat','とり|tori|bird','うま|uma|horse','うさぎ|usagi|rabbit','くま|kuma|bear','さる|saru|monkey'])},
+  {id:'vb',t:'Verbs',g:'みる',k:'word',it:W(['たべます|tabemasu|eat','のみます|nomimasu|drink','いきます|ikimasu|go','みます|mimasu|see, watch','ききます|kikimasu|listen','かいます|kaimasu|buy','ねます|nemasu|sleep'])},
+  {id:'adj',t:'Adjectives',g:'い',k:'word',it:W(['おおきい|ookii|big','ちいさい|chiisai|small','おいしい|oishii|delicious','たかい|takai|expensive, tall','やすい|yasui|cheap','あつい|atsui|hot','さむい|samui|cold'])}]},
+ {n:'Sentences',d:'Put it all together',L:[
+  {id:'se',t:'First sentences',g:'文',k:'sent',it:[
    ['わたし は がくせい です','watashi wa gakusei desu','I am a student.'],['これ は すし です','kore wa sushi desu','This is sushi.'],
    ['みず を ください','mizu o kudasai','Water, please.'],['おちゃ が すき です','ocha ga suki desu','I like green tea.'],
    ['ねこ が います','neko ga imasu','There is a cat.'],['ラーメン を たべます','raamen o tabemasu','I eat ramen.'],
-   ['コーヒー を のみます','koohii o nomimasu','I drink coffee.']]}]}];
-const LS=S.flatMap((s,si)=>s.L.map(l=>Object.assign(l,{c:s.c,sec:si})));
-LS.find(l=>l.rev).it=LS.filter(l=>l.sc==='h'&&!l.rev).flatMap(l=>l.it);
+   ['コーヒー を のみます','koohii o nomimasu','I drink coffee.']]},
+  {id:'qs',t:'Questions',g:'か',k:'sent',it:[
+   ['これ は なん です か','kore wa nan desu ka','What is this?'],['トイレ は どこ です か','toire wa doko desu ka','Where is the toilet?'],
+   ['えき は どこ です か','eki wa doko desu ka','Where is the station?'],['いくら です か','ikura desu ka','How much is it?'],
+   ['おなまえ は なん です か','onamae wa nan desu ka','What is your name?'],['にほんご が わかります か','nihongo ga wakarimasu ka','Do you understand Japanese?']]},
+  {id:'dl',t:'Daily life',g:'まい',k:'sent',it:[
+   ['まいにち コーヒー を のみます','mainichi koohii o nomimasu','I drink coffee every day.',['コーヒー を まいにち のみます']],
+   ['あした がっこう に いきます','ashita gakkou ni ikimasu','I will go to school tomorrow.',['がっこう に あした いきます']],
+   ['きょう は さむい です','kyou wa samui desu','It is cold today.'],['この すし は おいしい です','kono sushi wa oishii desu','This sushi is delicious.'],
+   ['いぬ が すき です','inu ga suki desu','I like dogs.'],['よる テレビ を みます','yoru terebi o mimasu','I watch TV at night.',['テレビ を よる みます']],
+   ['みせ で パン を かいます','mise de pan o kaimasu','I buy bread at the shop.',['パン を みせ で かいます']]]}]}];
+const LS=S.flatMap((s,si)=>s.L.map(l=>Object.assign(l,{c:s.c='c'+(si%3+1),sec:si})));
+LS.forEach((l,i)=>{if(l.rev)l.it=LS.slice(0,i).filter(x=>x.k==='kana'&&x.sc===l.sc&&!x.rev).flatMap(x=>x.it)});
 const RO={};LS.forEach(l=>l.k==='word'&&l.it.forEach(w=>RO[w[0]]=w[1]));
-const ALT={shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu']};
+const ALT={shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],ji:['zi'],wo:['o'],n:['nn']};
 /* state */
 const KEY='nihongo-path-v1',DAY=()=>new Date().toLocaleDateString('en-CA'),HR=20*60e3,GOAL=30;
 let st={lv:{},xp:0,dx:0,dd:'',streak:0,last:'',hearts:5,ht:Date.now()};
@@ -181,7 +214,7 @@ const FUJI=`<svg viewBox="0 0 110 70" aria-hidden="true"><circle cx="78" cy="24"
 /* helpers */
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const op=(P,it,f)=>sh([it[f],...sh([...new Set(P.map(x=>x[f]))].filter(v=>v!==it[f])).slice(0,3)]);
-const unlocked=i=>i===0||(st.lv[LS[i-1].id]||0)>=1;
+const unlocked=i=>i===0||(st.lv[LS[i-1].id]||0)>=1||(st.lv[LS[i].id]||0)>=1;
 const upTo=(L,f)=>LS.slice(0,LS.indexOf(L)+1).filter(f).flatMap(l=>l.it);
 const info={kana:it=>`${it[0]} = ${it[1]}`,word:it=>`${it[0]} · ${it[1]} · ${it[2]}`,sent:s=>`${s[0].replace(/ /g,'')} · ${s[1]}`};
 const EX={
@@ -193,7 +226,7 @@ const EX={
  li:(it,P)=>({ty:'choice',h:'Tap what you hear',listen:1,say:it[0],opts:op(P,it,0),ans:it[0],jpo:1,ro:1,info:info.word(it)}),
  ma:(its,f)=>({ty:'match',h:'Tap the matching pairs',pairs:its.map(i=>[i[0],i[f]])}),
  bu:(s,P)=>{const w=s[0].split(' ');const d=sh([...new Set(P.flatMap(x=>x[0].split(' ')))].filter(x=>!w.includes(x))).slice(0,3);
-  return {ty:'build',h:'Translate this sentence',big:s[2],en:1,tiles:sh([...w,...d]),ans:s[0],say:s[0].replace(/ /g,''),info:info.sent(s)}},
+  return {ty:'build',h:'Translate this sentence',big:s[2],en:1,tiles:sh([...w,...d]),ans:s[0],alts:s[3]||[],say:s[0].replace(/ /g,''),info:info.sent(s)}},
  sm:(s,P)=>({ty:'choice',h:'What does this mean?',big:s[0].replace(/ /g,''),sub:s[1],say:s[0].replace(/ /g,''),opts:op(P,s,2),ans:s[2],info:info.sent(s)})};
 function mk(L){
  const it=sh(L.it);let i=0;const nx=()=>it[i++%it.length];
@@ -219,7 +252,7 @@ function home(){
    h+=`<div class="node" style="--x:${xs[n++%8]}px">${i===cur?'<span class="bub">Start</span>':''}<button class="nb ${u?(v>=3?'gold':l.c):'lock'} ${l.c}" data-l="${i}" ${u?'':'disabled'} aria-label="${l.t}${u?'':' (locked)'}">${u?(v>=3?IC.star:`<span style="font-size:${l.g.length>1?22:30}px">${l.g}</span>`):IC.lock}</button>
    <span class="nl">${l.t}</span><span class="lvl">${[1,2,3].map(k=>`<i class="${v>=k?'on':''}"></i>`).join('')}</span></div>`});
   h+='</div>'});
- h+=`<p class="note" style="text-align:center">Each lesson has 3 levels. Finish one to unlock the next. Progress is saved in this browser.</p>`;
+ h+=`<p class="note" style="text-align:center">34 lessons, each with 3 levels. Finish one to unlock the next. Progress is saved in this browser.</p>`;
  $('#view').innerHTML=h}
 function chars(){
  const learned=new Set(LS.filter(l=>l.k==='kana'&&st.lv[l.id]>=1).flatMap(l=>l.it.map(x=>x[0])));
@@ -272,7 +305,7 @@ const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
 function check(){const e=R.cur;let ok,given;
  if(e.ty==='choice'){given=sel;ok=sel===e.ans}
  if(e.ty==='type'){given=norm($('#ti').value);ok=given===e.ans||(ALT[e.ans]||[]).includes(given)}
- if(e.ty==='build'){given=line.map(t=>e.tiles[t]).join(' ');ok=given===e.ans}
+ if(e.ty==='build'){given=line.map(t=>e.tiles[t]).join(' ');ok=given===e.ans||e.alts.includes(given)}
  phase='cont';stage.querySelectorAll('button,input').forEach(x=>x.disabled=true);
  if(ok){R.q.shift();R.done++;say(e.say);
   setFoot('ok',`${sh(['Nicely done!','Great job!','Excellent!','すごい! Amazing!','Correct!'])[0]}<small>${e.info}</small>`,'Continue')}
