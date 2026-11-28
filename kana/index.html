@@ -134,6 +134,17 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){h1{font-size:18px}.dr,h1 span,.seg .en{display:none}.seg button{padding:8px 13px;font-size:18px}.ghost{padding:8px 12px}}
 @media(min-width:601px) and (min-height:820px){.lblrow{display:grid;margin-bottom:10px}.foot{display:block;flex:none}}
 .help{font-size:14px;color:#5b5b68;background:#f3f2ee;border-radius:12px;padding:10px 12px;margin:14px 0 0}
+.swatch b{font-size:21px;font-weight:800;line-height:1}
+@media(max-width:400px){h1{display:none}}
+.sheet h3{font-size:16px;margin:18px 0 6px;line-height:1.2}
+.sheet ul{margin:0 0 6px;padding-left:20px;font-size:14px;color:#3b3b45}
+.sheet li{margin:3px 0}
+.irr{width:100%;border-collapse:collapse;font-size:15px;margin:2px 0 6px}
+.irr th{font-size:13px;color:#6b6b78;font-weight:800;text-align:left;padding:4px 8px;border-bottom:1.5px solid #e3e2dc}
+.irr td{padding:5px 8px;border-bottom:1px solid #ecebe6}
+.irr td.k{font-family:"Klee One",serif;font-size:21px;white-space:nowrap}
+.irr td b{white-space:nowrap}
+kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -146,6 +157,7 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     </div>
     <button class="ghost" id="openRows" aria-haspopup="dialog">Rows</button>
     <button class="swatch" id="openColors" aria-haspopup="dialog" aria-label="Colour scheme" title="Colour scheme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.5-1.5-1.8-1.5-3.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg></button>
+    <button class="swatch" id="openHelp" aria-haspopup="dialog" aria-label="Help" title="Help"><b>?</b></button>
   </header>
 
   <div class="stage">
@@ -199,7 +211,7 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <div class="sub" style="margin:16px 0 6px">Extra practice for missed kana</div>
     <div class="presets" id="boost" style="margin-bottom:4px"><button data-b="1">Off</button><button data-b="1.5">Gentle 1.5×</button><button data-b="2">Normal 2×</button><button data-b="3">Strong 3×</button></div>
     <p style="margin:0">A missed kana comes up this many times as often, easing back to normal after 2 correct answers in a row. Pressing Start clears the list.</p>
-    <p class="help">How to play: tap a consonant, then a vowel. For vowel-only cards just tap the vowel. ん is the “n ん” key. “Show” reveals the answer. On a keyboard: k then a, Enter to show.</p>
+    <p class="help">New here, or stuck on a kana like し? Tap the <b>?</b> button at the top for help.</p>
     <label class="chk"><input type="checkbox" id="vibKey"> Vibrate on key press</label>
     <label class="chk"><input type="checkbox" id="vibBad"> Vibrate on wrong answer</label>
     <label class="chk" id="speakWrap" hidden><input type="checkbox" id="speak"> Say each kana aloud after answering</label>
@@ -213,6 +225,39 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <p>Changes apply right away.</p>
     <div class="schemes" id="schemes"></div>
     <button class="go" id="colDone">Done</button>
+  </div>
+</div>
+
+<div class="veil" id="hveil" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <h2 id="helpTitle">How to play</h2>
+    <ul>
+      <li>A kana appears. Tap its <b>consonant</b> on the left, then its <b>vowel</b> on the right. か = <b>k</b> + <b>a</b>.</li>
+      <li>Vowel-only kana (あいうえお): just tap the vowel. The <b>–</b> key is optional.</li>
+      <li>ん / ン has its own <b>n ん</b> key under the vowels.</li>
+      <li><b>Clear</b> undoes a wrong consonant. <b>Show</b> reveals the answer (counts as a miss).</li>
+    </ul>
+    <h3>Kana that don’t sound like their buttons</h3>
+    <p style="margin:0 0 4px">The buttons follow the rows of the kana chart, so some kana are typed with their row letter even though they are spoken differently. The card shows the hint after you answer.</p>
+    <table class="irr"><thead><tr><th>Kana</th><th>Spoken</th><th>Buttons</th></tr></thead><tbody id="irrBody"></tbody></table>
+    <h3>Scores</h3>
+    <ul>
+      <li><b>Correct</b>: right answers out of all cards answered. <b>Streak</b>: right answers in a row; <b>Best</b>: your longest streak.</li>
+      <li><b>Time</b>: how long your last answer took. <b>Avg</b>: your average (Show is not counted).</li>
+      <li><b>Needs practice</b>: kana you missed. They come back 3 cards later, then more often (set the boost in Rows) until you get them right twice in a row.</li>
+    </ul>
+    <h3>Settings</h3>
+    <ul>
+      <li><b>あ / ア</b> switches between hiragana and katakana.</li>
+      <li><b>Rows</b>: choose which rows to practise, the practice boost, vibration and speech. Start resets the scores.</li>
+      <li>The palette button changes the colour scheme.</li>
+    </ul>
+    <h3>Keyboard</h3>
+    <ul>
+      <li>Type the letters: <kbd>k</kbd> then <kbd>a</kbd>. Vowels alone answer vowel-only kana; <kbd>n</kbd> <kbd>n</kbd> is ん.</li>
+      <li><kbd>Enter</kbd> shows the answer, <kbd>Backspace</kbd> clears, <kbd>Esc</kbd> closes a panel.</li>
+    </ul>
+    <button class="go" id="helpDone">Got it</button>
   </div>
 </div>
 
@@ -290,7 +335,7 @@ function finish(ok,revealed){
   const card=$('card');card.classList.remove('pop');void card.offsetWidth;
   const parts=cur.v==='n'?'n':(cur.c==='-'?cur.v:cur.c+' + '+cur.v);
   if(ok){const L=lvlOf(cur);if(L>1)st.lvl[cur.k]=L-1;else delete st.lvl[cur.k];save();
-    score++;streak++;best=Math.max(best,streak);card.classList.add('ok','pop');$('romaji').textContent=cur.r+tl}
+    score++;streak++;best=Math.max(best,streak);card.classList.add('ok','pop');$('romaji').textContent=cur.r+(isIrr(cur)?'  =  '+parts:'')+tl}
   else{badBuzz();
     streak=0;st.lvl[cur.k]=2;save();card.classList.add('bad','shake');
     $('romaji').textContent=cur.r+'  ('+parts+')'+tl;
@@ -329,6 +374,8 @@ $('reveal').addEventListener('click',()=>{if(!busy&&cur){buzz();finish(false,tru
 document.addEventListener('keydown',e=>{
   if($('veil').classList.contains('open')){if(e.key==='Escape')closeRows();return}
   if($('cveil').classList.contains('open')){if(e.key==='Escape')closeColors();return}
+  if($('hveil').classList.contains('open')){if(e.key==='Escape')closeHelp();return}
+  if(e.key==='?'){openHelp();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(k==='enter'){if(!busy&&cur)finish(false,true);return}
@@ -377,6 +424,14 @@ if(typeof st.lvl!=='object'||!st.lvl)st.lvl={};
 function paintBoost(){document.querySelectorAll('#boost button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.b===+st.boost)))}
 $('boost').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.boost=+b.dataset.b;save();paintBoost()});
 paintBoost();
+/* help: irregular kana table built from the chart data */
+function isIrr(c){return c.v!=='n'&&c.r!==(c.c==='-'?'':c.c)+c.v}
+$('irrBody').innerHTML=R.filter(r=>r[3]).flatMap(r=>V.map((v,i)=>r[3][v]?`<tr><td class="k">${r[1][i]} ${r[2][i]}</td><td><b>${r[3][v]}</b></td><td><b>${r[0]} + ${v}</b></td></tr>`:'')).join('')+`<tr><td class="k">ん ン</td><td><b>n</b></td><td><b>n ん</b> key</td></tr>`;
+function openHelp(){$('hveil').classList.add('open');$('helpDone').focus()}
+function closeHelp(){$('hveil').classList.remove('open');$('openHelp').focus()}
+$('openHelp').addEventListener('click',openHelp);
+$('helpDone').addEventListener('click',closeHelp);
+$('hveil').addEventListener('click',e=>{if(e.target.id==='hveil')closeHelp()});
 /* colour schemes */
 const SCHEMES=[
  {id:'mooswald',name:'Mooswald',bg:'#fbf6e8',paper:'#fffdf6',sumi:'#22301f',acc:'#2f5d3a'},
