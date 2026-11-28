@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
 .chk input{width:20px;height:20px;accent-color:var(--red)}
 
 /* fit everything in one phone screen */
-.wrap{height:100vh;height:100dvh;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));gap:8px}
+.wrap{height:100vh;height:100dvh;height:var(--appH,100dvh);padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));gap:8px}
 header{flex-wrap:nowrap;gap:8px;flex:none}
 h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage{flex:1 1 0;min-height:110px;display:flex}
@@ -123,7 +123,7 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .count{top:12px;left:14px}.hanko{top:12px;right:12px;width:36px;height:36px;font-size:20px}
 .slotrow{flex:none}.slot b{height:42px;min-width:42px}
 .keysbox{flex:none}
-.pad.keys{height:clamp(232px,37dvh,340px)}
+.pad.keys{height:clamp(232px,calc(var(--appH,100dvh)*.37),340px)}
 .key{min-height:0;padding:0;line-height:1}
 .cons{grid-template-rows:repeat(5,minmax(0,1fr))}.vows{grid-template-rows:repeat(6,minmax(0,1fr))}
 .ghost{white-space:nowrap}
@@ -146,7 +146,7 @@ h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .irr td b{white-space:nowrap}
 kbd{font:800 13px "M PLUS Rounded 1c",sans-serif;background:#ecebe6;border-radius:6px;padding:1px 6px}
 /* flick keyboard */
-.flick{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;height:clamp(232px,37dvh,340px);touch-action:none;user-select:none;-webkit-user-select:none}
+.flick{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;height:clamp(232px,calc(var(--appH,100dvh)*.37),340px);touch-action:none;user-select:none;-webkit-user-select:none}
 .fk{background:var(--key);border:1.5px solid var(--keyline);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 27px/1 "Klee One",serif;touch-action:none;padding:0;transition:background .12s}
 .fk small{font:800 12px/1 "M PLUS Rounded 1c",sans-serif;color:var(--soft)}
 .fk.del{font:800 22px/1 "M PLUS Rounded 1c",sans-serif}
@@ -286,6 +286,12 @@ body:not(.fl) .flick{display:none}
 
 <script>
 {
+/* fit to screen: measure the real visible height (100dvh can be wrong after a reload in an installed app) */
+const fitH=()=>{const v=window.visualViewport,c=document.documentElement.clientHeight||innerHeight;
+  const h=Math.min(innerHeight,c,v?v.height:innerHeight);document.documentElement.style.setProperty('--appH',Math.round(h)+'px')};
+fitH();addEventListener('resize',fitH);addEventListener('pageshow',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,250));
+try{visualViewport.addEventListener('resize',fitH)}catch(e){}
+setTimeout(fitH,300);setTimeout(fitH,1200);
 const V=['a','i','u','e','o'];
 const R=[
  ['-','あいうえお','アイウエオ'],['k','かきくけこ','カキクケコ'],['s','さしすせそ','サシスセソ',{i:'shi'}],
