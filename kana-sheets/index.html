@@ -43,7 +43,18 @@ header.band{padding-bottom:12px}
 .tab[aria-selected=true]{border-color:var(--ind);background:var(--ind);color:var(--bg)}
 .tab[aria-selected=true] b{background:var(--bg);color:var(--ind)}
 .view[hidden]{display:none}
-@media(max-width:480px){.tabs{flex-wrap:nowrap}.tab{flex:1 1 0;padding:12px 10px;font-size:15px;justify-content:center;display:inline-flex;align-items:center}.tab b{margin-right:6px}}
+.player{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card);margin-bottom:24px}
+.pTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;flex-wrap:wrap}
+.pWord{font:600 44px/1.2 "Klee One",serif;min-height:58px;margin:10px 0 0}
+.pWord.hide{color:transparent;text-shadow:0 0 14px color-mix(in srgb,var(--ink) 45%,transparent);user-select:none}
+.pMean{color:var(--mute);min-height:24px;font-size:17px}
+.pBtns{display:flex;gap:10px;margin:14px 0 10px}.pBtns .red{flex:1;justify-content:center;font-size:17px}
+.mini2{display:flex;flex-wrap:wrap;gap:0 18px}
+.dwl{columns:2;font-size:15px;margin:8px 0 0;padding-left:22px}.dwl li{break-inside:avoid}
+.codeIn{display:flex;gap:8px;margin:8px 0}.codeIn input{font:600 16px/1 system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:10em;text-transform:uppercase}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+@media(max-width:820px){#view-dict .paper-col{order:0}}
+@media(max-width:520px){.tab .wide{display:none}.tabs{flex-wrap:nowrap;gap:6px}.tab{flex:1 1 0;padding:10px 6px;font-size:14px;justify-content:center;display:inline-flex;align-items:center}.tab b{margin-right:4px;width:20px;height:20px;font-size:11px}}
 .grid2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2 .paper-col{order:-1}}
 fieldset{border:0;padding:0;margin:0 0 20px}
@@ -57,6 +68,7 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
 .mini{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .link{appearance:none;background:none;border:0;color:var(--ind);font:600 14px system-ui,sans-serif;padding:10px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.check[hidden]{display:none}
 .check input{width:22px;height:22px;accent-color:var(--ind);margin-top:1px;flex:none}
 .btn{appearance:none;border:0;border-radius:12px;padding:14px 18px;min-height:48px;font:650 16px/1.1 system-ui,sans-serif;cursor:pointer;background:var(--ind);color:var(--bg);display:inline-flex;align-items:center;gap:8px}
 .btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
@@ -127,10 +139,11 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
 <header class="band"><div class="wrap">
   <a class="back" href="../">← All apps</a>
   <h1>Kana sheets</h1>
-  <p class="lede">Print a practice sheet, write hiragana or katakana by hand, then photograph it. The corner markers let the page find every box and mark each character.</p>
+  <p class="lede">Print a practice sheet or a dictation sheet, write hiragana or katakana by hand, then photograph it. The corner markers let the page find every box and mark each character.</p>
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-make" aria-selected="true" data-view="make"><b>1</b>Make a sheet</button>
-    <button class="tab" role="tab" id="tab-check" aria-selected="false" data-view="check"><b>2</b>Check a photo</button>
+    <button class="tab" role="tab" id="tab-make" aria-selected="true" data-view="make"><b>あ</b>Practice</button>
+    <button class="tab" role="tab" id="tab-dict" aria-selected="false" data-view="dict"><b>♪</b>Dictation</button>
+    <button class="tab" role="tab" id="tab-check" aria-selected="false" data-view="check"><b>◯</b>Check<span class="wide">&nbsp;a photo</span></button>
   </div>
 </div></header>
 
@@ -176,6 +189,63 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
   <div class="paper-col"><canvas class="paper" id="preview" width="620" height="877" aria-label="Sheet preview"></canvas></div>
 </div></section>
 
+<section class="band view" id="view-dict" hidden style="padding-top:12px"><div class="wrap grid2">
+  <div>
+    <div class="player" id="player">
+      <div class="pTop"><span><span id="pUnit">Word</span> <b id="pIdx">1</b> of <b id="pTot">–</b></span><span class="note" id="pVoice"></span></div>
+      <div class="pWord hide" id="pWord" aria-live="polite"></div>
+      <div class="pMean" id="pMean"></div>
+      <div class="pBtns"><button class="btn alt" id="pPrev" aria-label="Previous word">◀</button><button class="btn red" id="pSay">▶ Say word 1</button><button class="btn alt" id="pNext" aria-label="Next word">▶▶</button></div>
+      <div class="bar"><i id="pBar"></i></div>
+      <div class="mini2">
+        <label class="check"><input type="checkbox" id="pSlow"><span>Slow</span></label>
+        <label class="check"><input type="checkbox" id="pMeanT"><span>Show meaning</span></label>
+        <label class="check"><input type="checkbox" id="pAuto"><span>Auto-advance</span></label>
+      </div>
+      <label class="check" id="pVoiceWrap" hidden style="align-items:center"><span>Voice</span><select id="pVoiceSel" hidden style="font:16px system-ui,sans-serif;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);max-width:100%"></select></label>
+      <button class="link" id="pReveal">Show the answer</button>
+    </div>
+    <fieldset><legend>Dictate</legend>
+      <div class="seg" id="dkindSeg">
+        <button class="chip" data-kind="1" aria-pressed="true"><span class="kana">ねこ</span><small>Words</small></button>
+        <button class="chip" data-kind="2" aria-pressed="false"><span class="kana">か</span><small>Single kana</small></button>
+      </div>
+      <label class="check" id="dakWrap"><input type="checkbox" id="dDak"><span>Include ゛ ゜ kana <span class="note">(が, ぱ …)</span></span></label>
+    </fieldset>
+    <fieldset><legend>Script</legend>
+      <div class="seg" id="dsetSeg">
+        <button class="chip" data-set="0" aria-pressed="true"><span class="kana">あ</span><small>Hiragana</small></button>
+        <button class="chip" data-set="1" aria-pressed="false"><span class="kana">ア</span><small>Katakana</small></button>
+        <button class="chip" data-set="2" aria-pressed="false"><span class="kana">あア</span><small>Mixed</small></button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Box size</legend>
+      <div class="seg" id="dsizeSeg">
+        <button class="chip" data-size="6"><span class="kana">16</span><small>mm</small></button>
+        <button class="chip" data-size="5"><span class="kana">14</span><small>mm</small></button>
+        <button class="chip" data-size="1"><span class="kana">12</span><small>mm</small></button>
+        <button class="chip" data-size="2"><span class="kana">10</span><small>mm</small></button>
+        <button class="chip" data-size="3"><span class="kana">8</span><small>mm</small></button>
+        <button class="chip" data-size="4"><span class="kana">6</span><small>mm</small></button>
+      </div>
+    </fieldset>
+    <p class="note" id="dInfo"></p>
+    <div class="actions">
+      <button class="btn" id="dlPdfD">Download PDF</button>
+      <button class="btn alt" id="dlPngD">PNG</button>
+      <button class="btn alt" id="newWords">New mix</button>
+    </div>
+    <p class="note" id="dHow"></p>
+    <details><summary>Dictating from a sheet printed earlier?</summary>
+      <p class="note" style="margin:4px 0 0">Type the sheet code from the bottom of the sheet.</p>
+      <div class="codeIn"><input id="codeIn" placeholder="Sheet code" autocomplete="off" spellcheck="false" aria-label="Sheet code"><button class="btn alt" id="codeLoad">Load</button></div>
+      <p class="note" id="codeMsg" role="status"></p>
+    </details>
+    <details><summary>Answer list, for a partner to read aloud</summary><ol class="dwl kana" id="dList"></ol></details>
+  </div>
+  <div class="paper-col"><canvas class="paper" id="dpreview" width="620" height="877" aria-label="Dictation sheet preview"></canvas></div>
+</div></section>
+
 <section class="band view" id="view-check" hidden style="padding-top:12px"><div class="wrap">
   <div class="drop" id="drop">
     <div class="big">Photograph your filled-in sheet</div>
@@ -214,7 +284,7 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
 
 <section class="band"><div class="wrap how" style="padding-top:28px">
   <div><h3>How it reads the sheet</h3><p>Six ArUco markers fix the page geometry; four of them also store which characters are on the sheet, so nothing needs saving between printing and scanning.</p></div>
-  <div><h3>How it marks</h3><p>Each box is compared with reference glyphs from several textbook and handwriting fonts. ◯ means it reads clearly as the target, △ that it's close to a look-alike, ✕ that it reads as something else.</p></div>
+  <div><h3>How it marks</h3><p>Each box is compared with reference glyphs from several textbook and handwriting fonts. ◯ means it reads clearly as the target, △ that it's close to a look-alike, ✕ that it reads as something else. In a dictation, each word is lined up with what you wrote, so a missing or extra kana is spotted without throwing off the rest.</p></div>
   <div><h3>What it can't see</h3><p>A photo shows the finished shape, not the order or direction of strokes, so each character's detail view shows its stroke order to check yourself against. Treat scores as a guide. Stroke data: <a href="https://kanjivg.tagaini.net/" style="color:inherit">KanjiVG</a>, CC BY-SA 3.0.</p></div>
 </div></section>
 </main>
@@ -265,9 +335,38 @@ let DICT=null; function dict(){return DICT||(DICT=new AR.Dictionary('ARUCO_MIP_3
 // 22 mm sheets keep the original 30-bit code; smaller boxes use 2^30 + size slot, with an 8-bit seed
 function norm(c){const size=c.size||0;return Object.assign({},c,{size,seed:size?c.seed%256:c.seed%1024})}
 function encode(c){c=norm(c);const v=c.script+c.model*4+c.trace*8+c.rows*16+c.seed*1048576;return c.size?2**30+(c.size-1)*2**28+v:v}
-function decode(v){let size=0;if(v>=2**30){const r=v-2**30;size=1+Math.floor(r/2**28);v=r%2**28}
+function decode(v){if(v>=DBASE)return decodeD(v);let size=0;if(v>=2**30){const r=v-2**30;size=1+Math.floor(r/2**28);v=r%2**28}
   return{script:v%4,model:Math.floor(v/4)%2,trace:Math.floor(v/8)%2,rows:Math.floor(v/16)%65536,seed:Math.floor(v/1048576)%1024,size}}
 function digits(v){const d=[];for(let i=0;i<4;i++){d.push(v%BASE);v=Math.floor(v/BASE)}return d}
+/* ---------- dictation data ---------- */
+const WORDS={"h":[["いぬ","dog"],["ねこ","cat"],["さかな","fish"],["とり","bird"],["うし","cow"],["うま","horse"],["くま","bear"],["さる","monkey"],["みず","water"],["おちゃ","green tea"],["ごはん","rice, a meal"],["にく","meat"],["やさい","vegetables"],["くだもの","fruit"],["りんご","apple"],["みかん","mandarin orange"],["たまご","egg"],["ぎゅうにゅう","milk"],["あめ","rain"],["ゆき","snow"],["そら","sky"],["うみ","sea"],["やま","mountain"],["かわ","river"],["はな","flower"],["もり","forest"],["いえ","house"],["へや","room"],["まど","window"],["つくえ","desk"],["いす","chair"],["ほん","book"],["かばん","bag"],["くつ","shoes"],["ぼうし","hat"],["めがね","glasses"],["とけい","clock, watch"],["でんわ","telephone"],["しゃしん","photo"],["えんぴつ","pencil"],["かみ","paper"],["はさみ","scissors"],["かさ","umbrella"],["きっぷ","ticket"],["でんしゃ","train"],["くるま","car"],["じてんしゃ","bicycle"],["ひこうき","airplane"],["ふね","ship"],["えき","station"],["みち","road"],["がっこう","school"],["せんせい","teacher"],["がくせい","student"],["ともだち","friend"],["かぞく","family"],["こども","child"],["おとこ","man"],["おんな","woman"],["なまえ","name"],["あさ","morning"],["ひる","noon"],["よる","night"],["きょう","today"],["あした","tomorrow"],["きのう","yesterday"],["しゅくだい","homework"],["べんきょう","study"],["しごと","work"],["おかね","money"],["てがみ","letter"],["しんぶん","newspaper"],["ざっし","magazine"],["おんがく","music"],["うた","song"],["あたま","head"],["みみ","ear"],["くち","mouth"],["からだ","body"],["げんき","healthy, well"],["びょういん","hospital"],["くすり","medicine"],["りょこう","travel"],["いっしょ","together"],["ちょっと","a little"],["じゅぎょう","class, lesson"],["きって","postage stamp"],["にわ","garden"],["ぎんこう","bank"],["としょかん","library"],["こうえん","park"],["はる","spring"],["なつ","summer"],["あき","autumn"],["ふゆ","winter"],["ねつ","fever"],["あおい","blue"],["あかい","red"],["しろい","white"],["くろい","black"],["おおきい","big"],["ちいさい","small"],["あたらしい","new"],["ふるい","old"],["やすい","cheap"],["おいしい","delicious"],["たのしい","fun"],["さむい","cold (weather)"],["あつい","hot"],["はやい","fast, early"],["ひだり","left"],["みぎ","right"],["うえ","above"],["した","below"],["なか","inside"],["そと","outside"],["まえ","front"],["うしろ","behind"],["ひゃく","hundred"],["せん","thousand"],["きゃく","guest"],["びょうき","illness"],["りょうり","cooking"],["ちゃわん","rice bowl"],["にんぎょう","doll"],["おもちゃ","toy"],["しょくどう","cafeteria"],["きゅうり","cucumber"],["ぎゅうどん","beef bowl"],["ゆうびんきょく","post office"],["やきゅう","baseball"],["じしょ","dictionary"],["でぐち","exit"],["いりぐち","entrance"],["ばんごう","number"],["ひらがな","hiragana"],["かたかな","katakana"],["にほんご","Japanese language"],["ちず","map"],["ふく","clothes"],["せなか","back (of the body)"],["おなか","stomach"],["たべもの","food"],["のみもの","drink"],["ゆうがた","evening"],["まいにち","every day"],["ぜんぶ","all"],["はんぶん","half"],["ちかてつ","subway"]],"k":[["パン","bread"],["コーヒー","coffee"],["テレビ","television"],["ラジオ","radio"],["カメラ","camera"],["ノート","notebook"],["ペン","pen"],["バス","bus"],["タクシー","taxi"],["ホテル","hotel"],["レストラン","restaurant"],["トイレ","toilet"],["ドア","door"],["テーブル","table"],["ベッド","bed"],["シャツ","shirt"],["スカート","skirt"],["ズボン","trousers"],["ネクタイ","necktie"],["コート","coat"],["セーター","sweater"],["ケーキ","cake"],["アイスクリーム","ice cream"],["チョコレート","chocolate"],["ジュース","juice"],["ビール","beer"],["ワイン","wine"],["ミルク","milk"],["バナナ","banana"],["トマト","tomato"],["メロン","melon"],["レモン","lemon"],["サラダ","salad"],["スープ","soup"],["ピザ","pizza"],["ハンバーガー","hamburger"],["ラーメン","ramen"],["カレー","curry"],["ナイフ","knife"],["スプーン","spoon"],["コップ","cup, glass"],["ギター","guitar"],["ピアノ","piano"],["サッカー","football, soccer"],["テニス","tennis"],["ゴルフ","golf"],["スキー","skiing"],["プール","swimming pool"],["ニュース","news"],["メール","email"],["パソコン","computer"],["ゲーム","game"],["アニメ","anime"],["マンガ","manga"],["クラス","class"],["テスト","test"],["ページ","page"],["ドイツ","Germany"],["フランス","France"],["イタリア","Italy"],["スペイン","Spain"],["アメリカ","America"],["カナダ","Canada"],["オーストリア","Austria"],["ロンドン","London"],["パリ","Paris"],["ベルリン","Berlin"],["ローマ","Rome"],["エレベーター","elevator"],["エアコン","air conditioner"],["ストーブ","heater"],["カレンダー","calendar"],["ボールペン","ballpoint pen"],["ハンカチ","handkerchief"],["タオル","towel"],["シャワー","shower"],["ポケット","pocket"],["ボタン","button"],["デパート","department store"],["スーパー","supermarket"],["コンビニ","convenience store"],["アパート","apartment"],["ビル","building"],["ピンク","pink"],["オレンジ","orange"],["グレー","grey"],["キロ","kilogram, kilometre"],["メートル","metre"],["センチ","centimetre"],["ユーロ","euro"],["ドル","dollar"],["チケット","ticket"],["パスポート","passport"],["ジャム","jam"],["チーズ","cheese"],["バター","butter"],["クッキー","cookie"],["ノック","knock"],["キャベツ","cabbage"],["ジャズ","jazz"],["マスク","mask"],["ロボット","robot"],["ホッチキス","stapler"],["チャンス","chance"]]};
+const SMALL={'ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ','ャ':'ヤ','ュ':'ユ','ョ':'ヨ','ッ':'ツ'};
+const TO_SMALL=Object.fromEntries(Object.entries(SMALL).map(([a,b])=>[b,a]));
+for(const [sm,big] of Object.entries(SMALL))INFO[sm]={c:sm,row:-1,j:0,s:INFO[big].s,r:'small '+INFO[big].r,small:big};
+INFO['ー']={c:'ー',row:-1,j:0,s:1,r:'long vowel mark'};BY_SCRIPT[2]=['ー'];BY_SCRIPT[3]=['ゃ','ゅ','ょ','っ'];BY_SCRIPT[4]=['ャ','ュ','ョ','ッ'];
+// dictation codes use the last slot above the practice-sheet codes: 3-bit size slot, 2-bit word set, 22-bit seed
+const DBASE=2**30+7*2**28;
+// kind: 0 = one word per row (first dictation layout), 1 = words in columns of 7 boxes, 2 = single kana, 3 = single kana with ゛゜
+function encodeD(d){return DBASE+d.size+d.set*8+(d.kind||0)*32+(d.seed%1048576)*128}
+function decodeD(v){const r=v-DBASE;return{dict:1,size:r%8,set:Math.floor(r/8)%4,kind:Math.floor(r/32)%4,seed:Math.floor(r/128)}}
+function dgeom(d){const s=SIZES[d.size]||16,ins=Math.max(.55,s*.08),rows=Math.floor(220/s);
+  if(!d.kind){const g=geom(d);return{s,kind:0,numW:s,boxes:g.cols-1,gap:0,dcols:1,rows,itemW:g.cols*s,gx:g.gx,gy:g.gy,ins,cap:rows}}
+  const kana=d.kind>=2,numW=s*(kana?.6:.65),boxes=kana?1:7,gap=s*(kana?.3:.4),itemW=numW+boxes*s,dcols=Math.max(1,Math.floor((192+gap)/(itemW+gap))),tot=dcols*itemW+(dcols-1)*gap;
+  // fill every column; items repeat only after the whole list has been used
+  return{s,kind:d.kind,numW,boxes,gap,dcols,rows,itemW,gx:105-tot/2,gy:32,ins,cap:dcols*rows}}
+function itemPos(g,i){const c=Math.floor(i/g.rows),r=i%g.rows;return{x:g.gx+c*(g.itemW+g.gap),y:g.gy+r*g.s}}
+const KANA_POOL=[0,1].map(sc=>[...ROWS.slice(0,11).map(r=>r[1+sc]).join('')].filter(c=>c!=='を'&&c!=='ヲ'));
+const DAK_POOL=[0,1].map(sc=>[...ROWS.slice(11).map(r=>r[1+sc]).join('')].filter(c=>!'ぢづヂヅ'.includes(c)));
+const toKata=c=>c.replace(/[ぁ-ゖ]/g,m=>String.fromCharCode(m.charCodeAt(0)+0x60));
+function dictItems(d){const g=dgeom(d),rng=mulberry(d.seed*7919+d.set*13+d.size*101+(d.kind||0)*577+5);
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const k=Math.floor(rng()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+  if(d.kind>=2){const scripts=d.set===2?[0,1]:[d.set],out=[];let bag=[];
+    while(out.length<g.cap){if(!bag.length)bag=shuffle(scripts.flatMap(sc=>[...KANA_POOL[sc],...(d.kind===3?DAK_POOL[sc]:[])]));
+      const c=bag.pop(),i=INFO[c];out.push({w:c,m:i.r+(d.set===2?(i.s?' · katakana':' · hiragana'):''),s:i.s,kana:true})}return out}
+  const pool=[...(d.set!==1?WORDS.h.map(w=>[w[0],w[1],0]):[]),...(d.set!==0?WORDS.k.map(w=>[w[0],w[1],1]):[])].filter(w=>[...w[0]].length<=g.boxes);
+  if(!d.kind)return shuffle(pool).slice(0,g.cap).map(([w,m,s])=>({w,m,s}));
+  const out=[];let bag=[];while(out.length<g.cap){if(!bag.length)bag=shuffle(pool.slice());const [w,m,s]=bag.pop();out.push({w,m,s})}return out}
+const dictWords=dictItems;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function sheetChars(c){c=norm(c);const NROW=geom(c).rows;
   const rng=mulberry(c.seed*7919+c.rows*31+c.script*3+1);let pool=[];
@@ -279,21 +378,33 @@ function sheetChars(c){c=norm(c);const NROW=geom(c).rows;
 /* ---------- drawing the sheet ---------- */
 function drawMarker(ctx,id,x,y){const code=dict().codeList[id];ctx.fillStyle='#000';ctx.fillRect(x,y,MK,MK);ctx.fillStyle='#fff';
   for(let r=0;r<6;r++)for(let q=0;q<6;q++)if(code[r*6+q]==='1')ctx.fillRect(x+U*(1+q)-.01,y+U*(1+r)-.01,U+.02,U+.02)}
-function describe(c){const sc=['Hiragana','Katakana','Mixed'][c.script]+(c.size?' · '+SIZES[c.size]+' mm boxes':'');const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
+function describe(c){if(c.dict)return 'Dictation · '+['Hiragana','Katakana','Mixed'][c.set]+(c.kind>=2?' kana'+(c.kind===3?' with ゛゜':''):' words')+' · '+SIZES[c.size]+' mm boxes';const sc=['Hiragana','Katakana','Mixed'][c.script]+(c.size?' · '+SIZES[c.size]+' mm boxes':'');const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
   return sc+' · '+(rows.length>6?rows.length+' rows':rows.join(' '))+' · '+(c.model?'copy':'from memory')}
-function drawSheet(canvas,c,ppm){c=norm(c);const g=geom(c),CELL=g.s,COLS=g.cols,NROW=g.rows,GX=g.gx,GY=g.gy,small=CELL<12;
+function drawDictBody(ctx,c){const g=dgeom(c),n=dictItems(c).length,S=g.s,thin=S<12?.16:.22;
+  for(let i=0;i<n;i++){const {x,y}=itemPos(g,i),bx=x+g.numW;
+    ctx.fillStyle='#f2f2f2';ctx.fillRect(x,y,g.numW,S);
+    ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.min(S*.4,g.numW*(i>=99?.36:i>=9?.5:.62))}px system-ui, sans-serif`;ctx.fillText(i+1,x+g.numW/2,y+S/2+S*.02);
+    if(S>=10){ctx.strokeStyle='#d0d0d0';ctx.lineWidth=.18;ctx.setLineDash([S*.041,S*.041]);const m=S*.055;
+      for(let j=0;j<g.boxes;j++){const X=bx+j*S;ctx.beginPath();ctx.moveTo(X+S/2,y+m);ctx.lineTo(X+S/2,y+S-m);ctx.moveTo(X+m,y+S/2);ctx.lineTo(X+S-m,y+S/2);ctx.stroke()}
+      ctx.setLineDash([])}
+    ctx.strokeStyle='#555';ctx.lineWidth=thin;for(let j=0;j<=g.boxes;j++){ctx.beginPath();ctx.moveTo(bx+j*S,y);ctx.lineTo(bx+j*S,y+S);ctx.stroke()}
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+g.itemW,y);ctx.moveTo(x,y+S);ctx.lineTo(x+g.itemW,y+S);ctx.stroke()}
+  // heavier outline around each column
+  ctx.strokeStyle='#222';ctx.lineWidth=.45;for(let col=0;col*g.rows<n;col++){const k=Math.min(g.rows,n-col*g.rows),{x,y}=itemPos(g,col*g.rows);ctx.strokeRect(x,y,g.itemW,k*S)}
+  ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function drawSheet(canvas,c,ppm){c=c.dict?c:norm(c);const g=geom(c),CELL=g.s,COLS=g.cols,NROW=g.rows,GX=g.gx,GY=g.gy,small=CELL<12;
   canvas.width=Math.round(W*ppm);canvas.height=Math.round(H*ppm);
   const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(ppm,0,0,ppm,0,0);
   CORNERS.forEach((p,i)=>drawMarker(ctx,i,p[0],p[1]));
-  digits(encode(c)).forEach((d,i)=>drawMarker(ctx,4+d,CODES[i][0],CODES[i][1]));
-  const chars=sheetChars(c);
+  digits(c.dict?encodeD(c):encode(c)).forEach((d,i)=>drawMarker(ctx,4+d,CODES[i][0],CODES[i][1]));
+  const chars=c.dict?null:sheetChars(c);
   ctx.fillStyle='#111';ctx.textBaseline='alphabetic';ctx.textAlign='left';
-  ctx.font='600 7px "Klee One", serif';ctx.fillText('かな練習',29,19.5);
-  ctx.font='3px system-ui, sans-serif';ctx.fillStyle='#444';ctx.fillText(describe(c),58,19.2);
+  ctx.font='600 7px "Klee One", serif';ctx.fillText(c.dict?'かな書き取り':'かな練習',29,19.5);
+  ctx.font='3px system-ui, sans-serif';ctx.fillStyle='#444';ctx.fillText(describe(c),c.dict?72:58,19.2);
   ctx.fillText('Name ____________________    Date __________',29,24.4);
   // grid
-  for(let r=0;r<NROW;r++){const y=GY+r*CELL;
+  if(c.dict)drawDictBody(ctx,c);else for(let r=0;r<NROW;r++){const y=GY+r*CELL;
     ctx.fillStyle='#f2f2f2';ctx.fillRect(GX,y,CELL,CELL);
     if(CELL>=10)for(let k=1;k<COLS;k++){const x=GX+k*CELL,m=CELL*.055;ctx.strokeStyle='#d0d0d0';ctx.lineWidth=.18;ctx.setLineDash([CELL*.041,CELL*.041]);
       ctx.beginPath();ctx.moveTo(x+CELL/2,y+m);ctx.lineTo(x+CELL/2,y+CELL-m);ctx.moveTo(x+m,y+CELL/2);ctx.lineTo(x+CELL-m,y+CELL/2);ctx.stroke()}
@@ -313,15 +424,16 @@ function drawSheet(canvas,c,ppm){c=norm(c);const g=geom(c),CELL=g.s,COLS=g.cols,
     if(c.trace){ctx.font=`400 ${CELL*.68}px "Klee One", serif`;ctx.textBaseline='middle';ctx.fillStyle='#d6d6d6';ctx.fillText(ch,GX+CELL*1.5,y+CELL/2)}
   }
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.strokeStyle='#555';ctx.lineWidth=small?.16:.22;
+  if(!c.dict){ctx.strokeStyle='#555';ctx.lineWidth=small?.16:.22;
   for(let k=0;k<=COLS;k++){ctx.beginPath();ctx.moveTo(GX+k*CELL,GY);ctx.lineTo(GX+k*CELL,GY+NROW*CELL);ctx.stroke()}
   for(let r=0;r<=NROW;r++){ctx.beginPath();ctx.moveTo(GX,GY+r*CELL);ctx.lineTo(GX+COLS*CELL,GY+r*CELL);ctx.stroke()}
-  ctx.strokeStyle='#222';ctx.lineWidth=.45;ctx.strokeRect(GX,GY,COLS*CELL,NROW*CELL);
+  ctx.strokeStyle='#222';ctx.lineWidth=.45;ctx.strokeRect(GX,GY,COLS*CELL,NROW*CELL)}
+  const FX=c.dict?Math.max(12,dgeom(c).gx):GX;
   ctx.fillStyle='#444';ctx.font='3px system-ui, sans-serif';
-  ctx.fillText('Write each character in the boxes, a dark pen or soft pencil works best.',GX,GY+NROW*CELL+7);
-  ctx.fillText('Then photograph the whole sheet, flat, with all six black squares visible.'+(small&&!c.model?' UPPERCASE romaji = katakana.':''),GX,GY+NROW*CELL+11.5);
+  ctx.fillText(c.dict?(c.kind>=2?'Write each kana you hear in the box after its number.':'Write each word you hear, one kana per box, starting at the left. Small ゃ ゅ ょ っ go small in their box.'):'Write each character in the boxes, a dark pen or soft pencil works best.',FX,GY+NROW*CELL+7);
+  ctx.fillText('Then photograph the whole sheet, flat, with all six black squares visible.'+(!c.dict&&small&&!c.model?' UPPERCASE romaji = katakana.':''),FX,GY+NROW*CELL+11.5);
   ctx.font='2.6px system-ui, sans-serif';ctx.fillStyle='#777';ctx.fillText('Sheet code',113,278.5);
-  ctx.font='600 3.6px system-ui, sans-serif';ctx.fillStyle='#333';ctx.fillText(encode(c).toString(36).toUpperCase(),113,283.5);
+  ctx.font='600 3.6px system-ui, sans-serif';ctx.fillStyle='#333';ctx.fillText((c.dict?encodeD(c):encode(c)).toString(36).toUpperCase(),113,283.5);
   return chars}
 
 /* ---------- small linear algebra ---------- */
@@ -379,7 +491,7 @@ function locate(img){
     if(!best)return{err:'Found the corners but couldn’t read the sheet code along the bottom. Keep the bottom row of squares sharp and unshadowed.'};
     const hit=best.m;dig.push(hit.id-4);const s=sq(...CODES[i]);for(let q=0;q<4;q++)P.push([s[q][0],s[q][1],hit.c[q][0],hit.c[q][1]])}
   const v=dig[0]+dig[1]*BASE+dig[2]*BASE*BASE+dig[3]*BASE*BASE*BASE,cfg=decode(v);
-  if(!cfg.rows||cfg.script>2||cfg.size>6)return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
+  if(cfg.dict?(cfg.size<1||cfg.size>6||cfg.set>2):(!cfg.rows||cfg.script>2||cfg.size>6))return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
   map=fitH(P)||map;
   let fitErr=0;P.forEach(p=>{const [x,y]=map(p[0],p[1]);fitErr+=Math.hypot(x-p[2],y-p[3])});fitErr/=P.length;
   const [ax,ay]=map(0,0),[bx,by]=map(W,0);const ppmPhoto=Math.hypot(bx-ax,by-ay)/W;
@@ -421,14 +533,14 @@ function features(stroke){const f=blur(stroke),G=OPT.grid,C=N/G,hist=new Float32
   let a=0,b=0;for(let i=0;i<hist.length;i++){hist[i]=Math.sqrt(hist[i]);a+=hist[i]*hist[i]}for(let i=0;i<den.length;i++){den[i]=Math.sqrt(den[i]);b+=den[i]*den[i]}
   a=Math.sqrt(a)||1;b=Math.sqrt(b)||1;const out=new Float32Array(hist.length+den.length);
   const hw=Math.sqrt(1-OPT.dw*OPT.dw);for(let i=0;i<hist.length;i++)out[i]=hist[i]/a*hw;for(let i=0;i<den.length;i++)out[hist.length+i]=den[i]/b*OPT.dw;return out}
-const OPT=Object.assign({thin:1,grid:8,sigma:1.4,dw:.51},window.KSOPT||{});
+const OPT=Object.assign({thin:1,grid:8,sigma:1.4,dw:.51,dgap:.09},window.KSOPT||{});
 function featFromBinary(bin,w,h,bb){const n=normalise(bin,w,h,bb);return features(OPT.thin?dilate(thin(n)):n)}
 function dot(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s}
 
 /* ---------- templates ---------- */
 const TFONTS=[['600','Klee One'],['400','Klee One'],['400','Yomogi'],['400','Zen Kurenaido'],['400','Kosugi Maru'],['500','sans-serif']];
 const TVARS=[[0,1,0],[-.12,1,0],[.12,1,0],[0,.86,0],[0,1.16,0],[0,1,.22],[0,1,-.22]];
-const TPL=[null,null];let fontsReady=null;
+const TPL=[null,null,null,null,null];let fontsReady=null;
 function fontStr(f,px){return f[0]+' '+px+'px '+(f[1]==='sans-serif'?'sans-serif':'"'+f[1]+'", sans-serif')}
 async function ensureFonts(){if(fontsReady)return fontsReady;
   fontsReady=(async()=>{const all=BY_SCRIPT[0].join('')+BY_SCRIPT[1].join('');
@@ -442,7 +554,7 @@ let GC=null;
 function renderGlyph(ch,f,rot,sx,sh){const S=128;if(!GC){GC=document.createElement('canvas');GC.width=GC.height=S}const c=GC,x=c.getContext('2d',{willReadFrequently:true});
   x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,S,S);x.translate(S/2,S/2);x.rotate(rot);x.transform(1,0,-(sh||0),1,0,0);x.scale(sx,1);x.fillStyle='#000';x.font=fontStr(f,86);x.textAlign='center';x.textBaseline='middle';x.fillText(ch,0,3);
   const g=grayOf(x,S,S),bin=new Uint8Array(S*S);for(let i=0;i<g.length;i++)bin[i]=g[i]<128?1:0;return{bin,S}}
-const TPLP=[null,null];let progCb=null;
+const TPLP=[null,null,null,null,null];let progCb=null;
 function templates(s,onProg){if(onProg)progCb=onProg;return TPLP[s]||(TPLP[s]=buildTemplates(s))}
 async function buildTemplates(s){const onProg=p=>progCb&&progCb(p);const fonts=await ensureFonts();const list=[];const chars=BY_SCRIPT[s];
   for(let ci=0;ci<chars.length;ci++){const ch=chars[ci],fv=[];let asp=1;
@@ -468,7 +580,8 @@ function analyseCell(crop,ppm,inner){const {w,h,d}=crop;
   const bb=bboxOf(cs);return{empty:false,bin:clean,bb,fv:featFromBinary(thick,w,h,bb),
     inner,sizeMm:Math.max(bb.x1-bb.x0+1,bb.y1-bb.y0+1)/ppm,offMm:Math.hypot((bb.x0+bb.x1)/2-w/2,(bb.y0+bb.y1)/2-h/2)/ppm,asp:(bb.x1-bb.x0+1)/(bb.y1-bb.y0+1)}}
 function classify(fv,list){return list.map(t=>{let m=-1;for(const v of t.fv){const s=dot(fv,v);if(s>m)m=s}return{c:t.c,sim:m,asp:t.asp}}).sort((a,b)=>b.sim-a.sim)}
-function mark(a,target,list){const ranks=classify(a.fv,list),ri=ranks.findIndex(r=>r.c===target),me=ranks[ri],top=ranks[0];
+function mark(a,target,list){return markFrom(a,classify(a.fv,list),target)}
+function markFrom(a,ranks,target){const ri=ranks.findIndex(r=>r.c===target);if(ri<0)return null;const me=ranks[ri],top=ranks[0];
   const rel=me.sim-(ri===0?ranks[1].sim:top.sim);
   let score=Math.max(0,Math.min(1,(me.sim-.55)/(.88-.55)))*100;
   if(ri>0)score=Math.min(score,58-Math.min(40,(top.sim-me.sim)*400));
@@ -493,6 +606,7 @@ async function scan(file,onProg){
   onProg(.03,'Reading the photo…');const img=await loadPhoto(file);
   onProg(.1,'Looking for the corner squares…');await new Promise(r=>setTimeout(r,20));
   const loc=locate(img);if(loc.err)throw new Error(loc.err);
+  if(loc.cfg.dict)return scanDict(img,loc,onProg);
   const {map,cfg}=loc,chars=sheetChars(cfg),g=geom(cfg),CELL=g.s,INS=g.ins,inner=CELL-2*INS;
   const PPM=Math.min(14,Math.max(7,110/inner));
   if(loc.ppmPhoto<Math.max(4,PPM*.55))throw new Error(CELL<22?`The sheet is too small in the photo for ${CELL} mm boxes. Move closer so the sheet fills the frame, and hold steady.`:'The sheet is too small in the photo. Move closer so it fills the frame.');
@@ -508,6 +622,48 @@ async function scan(file,onProg){
     cells.push(cell)}}
   const sheetPpm=CELL>=12?3:5,sheet=sample(img,map,0,0,W,H,sheetPpm);
   onProg(1,'');return{cfg,g,chars,cells,sheet,sheetPpm,fitErr:loc.fitErr,nc:loc.nc}}
+
+/* ---------- dictation marking ---------- */
+const COST={good:0,ok:.35,bad:1},SMALLMAX=.62;
+// small-kana glyphs count as their full-size kana; size decides small or not
+function canon(ranks){const seen=new Set(),out=[];for(const r of ranks){const c=SMALL[r.c]||r.c;if(seen.has(c))continue;seen.add(c);out.push(Object.assign({},r,{c}))}return out}
+function judge(cell,e){const a=cell.a,base=SMALL[e]||e,r=markFrom(a,cell.ranks,base);
+  if(!r)return{status:'bad',score:0,reads:cell.ranks.slice(0,3),notes:[]};
+  const isSmall=a.sizeMm<a.inner*SMALLMAX;let st=r.status,sc=r.score;
+  // inside a dictated word, a near miss on the top match is more likely the reader than the writer
+  if(st==='bad'&&r.rank<=3&&r.sim>=T_OK&&cell.ranks[0].sim-r.sim<OPT.dgap){st='ok';sc=Math.max(sc,50)}
+  const notes=r.notes.filter(t=>!(SMALL[e]&&/bigger|off-centre/.test(t)));
+  if(SMALL[e]&&!isSmall&&st!=='bad'){st='ok';sc=Math.min(sc,65);notes.unshift(`Write ${e} small, in the lower-left part of its box.`)}
+  else if(!SMALL[e]&&TO_SMALL[base]&&isSmall&&st!=='bad'){st='ok';sc=Math.min(sc,65);notes.unshift(`This one is a full-size ${base}, not a small ${TO_SMALL[base]}.`)}
+  if(st==='ok')sc=Math.min(sc,85);
+  return{status:st,score:sc,sim:r.sim,rank:r.rank,reads:r.reads,notes}}
+function align(Wr,exp){ // edit-distance alignment of written boxes to expected kana
+  const M=Wr.map(c=>exp.map(e=>judge(c,e))),n=Wr.length,m=exp.length,D=[...Array(n+1)].map(()=>new Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){if(!i&&!j)continue;let b=1e9;if(i&&j)b=D[i-1][j-1]+COST[M[i-1][j-1].status];if(i)b=Math.min(b,D[i-1][j]+1);if(j)b=Math.min(b,D[i][j-1]+1);D[i][j]=b}
+  let i=n,j=m;const pairs=[],missing=[],extra=[];
+  while(i||j){if(i&&j&&D[i][j]===D[i-1][j-1]+COST[M[i-1][j-1].status]){pairs.push([i-1,j-1]);i--;j--}else if(i&&D[i][j]===D[i-1][j]+1){extra.push(i-1);i--}else{missing.push(j-1);j--}}
+  return{M,pairs:pairs.reverse(),missing:missing.reverse(),extra:extra.reverse()}}
+async function scanDict(img,loc,onProg){const {map,cfg}=loc,words=dictItems(cfg),g=dgeom(cfg),CELL=g.s,INS=g.ins,inner=CELL-2*INS,kana=cfg.kind>=2;
+  const PPM=Math.min(14,Math.max(7,110/inner));
+  if(loc.ppmPhoto<Math.max(4,PPM*.55))throw new Error(`The sheet is too small in the photo for ${CELL} mm boxes. Move closer so the sheet fills the frame, and hold steady.`);
+  const need=[...new Set(words.map(w=>w.s))];if(!kana){if(need.includes(0))need.push(3);if(need.includes(1))need.push(2,4)}
+  for(let k=0;k<need.length;k++){await templates(need[k],p=>onProg(.15+.55*(k+p)/need.length,'Preparing reference shapes…'))}progCb=null;
+  const lists=kana?[TPL[0],TPL[1]]:[(TPL[0]||[]).concat(TPL[3]||[]),(TPL[1]||[]).concat(TPL[2]||[],TPL[4]||[])],cells=[],rows=[];
+  for(let r=0;r<words.length;r++){if(r%4===3){onProg(.72+.25*r/words.length,'Marking each '+(kana?'kana':'word')+'…');await new Promise(q=>setTimeout(q,0))}
+    const wd=words[r],exp=[...wd.w],Wr=[],pos=itemPos(g,r);
+    for(let k=1;k<=g.boxes;k++){const X=pos.x+g.numW+(k-1)*CELL,Y=pos.y,crop=sample(img,map,X+INS,Y+INS,inner,inner,PPM),a=analyseCell(crop,PPM,inner);
+      const cell={r,k,X,Y,crop,empty:a.empty};cells.push(cell);if(!a.empty){cell.a=a;cell.ranks=kana?classify(a.fv,lists[wd.s]):canon(classify(a.fv,lists[wd.s]));Wr.push(cell)}}
+    if(kana){const c=Wr[0];let verdict='blank',readAs='';
+      if(c){Object.assign(c,markFrom(c.a,c.ranks,wd.w)||{status:'bad',score:0,reads:c.ranks.slice(0,3),notes:[]},{target:wd.w});readAs=c.ranks[0].c;verdict=c.status}
+      rows.push({r,w:wd.w,m:wd.m,kana:true,verdict,readAs,missing:[],extra:0,cells:Wr,nx:pos.x,ny:pos.y});continue}
+    const {M,pairs,missing,extra}=align(Wr,exp);
+    for(const [bi,ej] of pairs)Object.assign(Wr[bi],M[bi][ej],{target:exp[ej]});
+    for(const bi of extra)Object.assign(Wr[bi],{status:'bad',score:0,target:null,reads:Wr[bi].ranks.slice(0,3),notes:[`Extra box: ${wd.w} has ${exp.length} kana.`]});
+    const readAs=Wr.map(c=>{const t=c.ranks[0].c;return c.a.sizeMm<c.a.inner*SMALLMAX&&TO_SMALL[t]?TO_SMALL[t]:t}).join('');
+    const verdict=!Wr.length?'blank':(missing.length||extra.length||pairs.some(([bi])=>Wr[bi].status==='bad'))?'bad':pairs.every(([bi])=>Wr[bi].status==='good')?'good':'ok';
+    rows.push({r,w:wd.w,m:wd.m,verdict,readAs,missing:missing.map(j=>exp[j]),extra:extra.length,cells:Wr,nx:pos.x,ny:pos.y})}
+  const sheetPpm=CELL>=12?3:5,sheet=sample(img,map,0,0,W,H,sheetPpm);
+  onProg(1,'');return{dict:true,cfg,g,words,rows,cells,sheet,sheetPpm,fitErr:loc.fitErr,nc:loc.nc}}
 
 /* ---------- UI: make ---------- */
 const $=id=>document.getElementById(id);
@@ -540,35 +696,110 @@ $('trace').onchange=e=>{cfg.trace=e.target.checked?1:0;redraw()};
 $('strokeNums').onchange=e=>{cfg.strokes=e.target.checked?1:0;redraw()};
 $('shuffle').onclick=()=>{cfg.seed=(cfg.seed+1)%1024;redraw()};
 let downloads=null;
-const SHEET_TEXT='かな練習'+BY_SCRIPT[0].join('')+BY_SCRIPT[1].join('');
+const SHEET_TEXT='かな練習書き取り'+BY_SCRIPT[0].join('')+BY_SCRIPT[1].join('');
 async function sheetFonts(){try{await Promise.all([document.fonts.load('600 20px "Klee One"',SHEET_TEXT),document.fonts.load('400 20px "Klee One"',SHEET_TEXT)])}catch(e){}}
-async function bigSheet(){await sheetFonts();const c=document.createElement('canvas');drawSheet(c,cfg,11.811);return c}
-function fname(ext){return 'kana-sheet-'+encode(cfg).toString(36)+'.'+ext}
+async function bigSheet(sc=cfg){await sheetFonts();const c=document.createElement('canvas');drawSheet(c,sc,11.811);return c}
+function fname(ext,sc=cfg){return (sc.dict?'kana-dictation-'+encodeD(sc).toString(36):'kana-sheet-'+encode(sc).toString(36))+'.'+ext}
 function showImage(c){$('overlayImg').src=c.toDataURL('image/png');$('imgOverlay').hidden=false}
 $('closeOverlay').onclick=()=>$('imgOverlay').hidden=true;
-async function saveBlob(blob,ext,canvas){
-  if(downloads){try{await downloads.save({filename:fname(ext),data:blob});return}catch(e){if(e&&e.code==='declined')return}}
+async function saveBlob(blob,ext,canvas,sc=cfg){
+  if(downloads){try{await downloads.save({filename:fname(ext,sc),data:blob});return}catch(e){if(e&&e.code==='declined')return}}
   // inside the Claude viewer, plain downloads are blocked: show the image to long-press instead
   if(window.claude){showImage(canvas);return}
-  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname(ext);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){showImage(canvas)}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname(ext,sc);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(e){showImage(canvas)}}
 function loadJsPDF(){return window.jspdf?Promise.resolve(window.jspdf):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf);s.onerror=rej;document.head.appendChild(s)})}
-$('dlPng').onclick=async()=>{const c=await bigSheet();c.toBlob(b=>saveBlob(b,'png',c),'image/png')};
-$('dlPdf').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;const old=btn.textContent;btn.textContent='Preparing…';
-  try{const c=await bigSheet();let pdf;try{const {jsPDF}=await loadJsPDF();pdf=new jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,H,undefined,'FAST')}catch(err){showImage(c);return}
-    await saveBlob(pdf.output('blob'),'pdf',c)}finally{btn.disabled=false;btn.textContent=old}};
+async function savePng(sc){const c=await bigSheet(sc);c.toBlob(b=>saveBlob(b,'png',c,sc),'image/png')}
+async function savePdf(btn,sc){btn.disabled=true;const old=btn.textContent;btn.textContent='Preparing…';
+  try{const c=await bigSheet(sc);let pdf;try{const {jsPDF}=await loadJsPDF();pdf=new jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,W,H,undefined,'FAST')}catch(err){showImage(c);return}
+    await saveBlob(pdf.output('blob'),'pdf',c,sc)}finally{btn.disabled=false;btn.textContent=old}}
+$('dlPng').onclick=()=>savePng(cfg);$('dlPdf').onclick=e=>savePdf(e.currentTarget,cfg);
+
+/* ---------- UI: dictation ---------- */
+const dcfg=Object.assign({dict:1,set:0,size:6,kind:1,seed:Math.floor(Math.random()*1048576),slow:0,mean:1,auto:0},store.get('kana-dict',{}));
+if(!dcfg.kind)dcfg.kind=1;dcfg.seed%=1048576;
+let pIdx=0,pWords=[],pState='idle',revealed=false,noVoice=false,autoTimer=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// dictation speaks with the device's own Japanese voice (Web Speech API), nothing leaves the device
+function jaVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ja([-_]|$)/i.test(v.lang))}catch(e){return[]}}
+function jaVoice(){const vs=jaVoices();return vs.find(v=>v.name===dcfg.voice)||vs.find(v=>v.localService)||vs[0]||null}
+function voiceLabel(){if(!('speechSynthesis' in window))return'This browser can’t speak';return jaVoices().length?'':'Looking for a Japanese voice…'}
+function syncVoices(){const vs=jaVoices(),sel=$('pVoiceSel');sel.hidden=vs.length<2;$('pVoiceWrap').hidden=vs.length<2;
+  const cur=jaVoice();sel.innerHTML=vs.map((v,i)=>`<option value="${i}"${v===cur?' selected':''}>${esc(v.name)}${v.localService?'':' (online)'}</option>`).join('');renderPlayer()}
+async function speakLines(lines,slow){
+  if(!('speechSynthesis' in window))return'none';
+  speechSynthesis.cancel();const v=jaVoice();let spoke=false;
+  for(const t of lines){if(pState!=='speaking')return'stopped';
+    await new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(v)try{u.voice=v}catch(e){}u.rate=slow?.6:.85;u.onstart=()=>spoke=true;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,8000)});
+    await sleep(slow?900:600)}
+  return spoke||v?'ok':'none'}
+function stopSpeech(){clearTimeout(autoTimer);pState='idle';$('pBar').style.width='0';try{speechSynthesis.cancel()}catch(e){}}
+async function playAt(i){stopSpeech();pIdx=Math.max(0,Math.min(pWords.length-1,i));revealed=false;pState='speaking';renderPlayer();
+  const w=pWords[pIdx],say=w.kana?toKata(w.w):w.w,pre=w.kana&&dcfg.set===2?(w.s?'カタカナの ':'ひらがなの '):'';
+  const res=await speakLines([(pIdx+1)+'番',pre+say,say],dcfg.slow);
+  if(pState!=='speaking')return;
+  if(res==='none'||res==='off'){noVoice=true;pState='idle';renderPlayer();return}
+  pState='idle';renderPlayer();
+  if(dcfg.auto&&res==='ok'&&pIdx<pWords.length-1){const ms=(w.kana?3000:3500+1300*[...w.w].length)*(dcfg.slow?1.4:1),t0=Date.now();pState='waiting';renderPlayer();
+    const tick=()=>{if(pState!=='waiting')return;const f=(Date.now()-t0)/ms;$('pBar').style.width=Math.min(100,f*100)+'%';if(f>=1)playAt(pIdx+1);else autoTimer=setTimeout(tick,100)};tick()}}
+function renderPlayer(){const w=pWords[pIdx];if(!w)return;$('pIdx').textContent=pIdx+1;$('pTot').textContent=pWords.length;
+  const show=revealed||noVoice;$('pWord').textContent=w.w;$('pWord').classList.toggle('hide',!show);$('pWord').setAttribute('aria-hidden',show?'false':'true');
+  $('pUnit').textContent=w.kana?'Kana':'Word';
+  $('pMean').textContent=w.kana?(show?w.m:dcfg.set===2?(w.s?'katakana':'hiragana'):''):(dcfg.mean||show?w.m:'');
+  $('pMeanT').closest('label').hidden=!!w.kana;
+  $('pSay').textContent=pState==='idle'?(noVoice?'Next':'▶ Say '+(w.kana?'kana ':'word ')+(pIdx+1)):'■ Stop';
+  if(pState!=='waiting')$('pBar').style.width='0';
+  $('pVoice').textContent=noVoice?'No Japanese voice here: read the word shown to a partner':voiceLabel();
+  $('pReveal').textContent=revealed?'Hide the answer':'Show the answer';$('pReveal').hidden=noVoice;
+  $('pPrev').disabled=pIdx===0;$('pNext').disabled=pIdx>=pWords.length-1}
+function syncDict(){document.querySelectorAll('#dsetSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.set===dcfg.set));
+  const kana=dcfg.kind>=2;document.querySelectorAll('#dkindSeg .chip').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.kind>=2)===kana));
+  $('dDak').checked=dcfg.kind===3;$('dDak').disabled=!kana;$('dakWrap').style.opacity=kana?1:.55;
+  $('dHow').textContent=kana?'Print the blank sheet, press ▶ and write each kana you hear in the box after its number. Then check the photo in the third tab.':'Print the blank sheet, press ▶ and write each word you hear, one kana per box from the left. Small ゃ ゅ ょ っ go small in their box. Then check the photo in the third tab.';
+  document.querySelectorAll('#dsizeSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===dcfg.size));
+  $('pSlow').checked=!!dcfg.slow;$('pMeanT').checked=!!dcfg.mean;$('pAuto').checked=!!dcfg.auto;
+  const g=dgeom(dcfg);$('dInfo').textContent=(kana?`${pWords.length} kana in ${g.dcols} columns.`:`${pWords.length} words in ${g.dcols} column${g.dcols>1?'s':''}, ${g.boxes} boxes each.`)+` Sheet code ${encodeD(dcfg).toString(36).toUpperCase()}.`;
+  $('dList').innerHTML=pWords.map(w=>`<li>${esc(w.w)} <span class="note">${esc(w.m)}</span></li>`).join('');renderPlayer()}
+let dTimer=0;
+function dictRedraw(keepIdx){store.set('kana-dict',dcfg);pWords=dictItems(dcfg);if(!keepIdx){stopSpeech();pIdx=0;revealed=false}syncDict();clearTimeout(dTimer);
+  dTimer=setTimeout(async()=>{await sheetFonts();const cv=$('dpreview'),ppm=Math.min(5,Math.max(2.4,cv.clientWidth*(window.devicePixelRatio||1)/W));drawSheet(cv,dcfg,ppm)},30)}
+$('dkindSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.kind=+b.dataset.kind===2?($('dDak').checked?3:2):1;dictRedraw()};
+$('dDak').onchange=e=>{if(dcfg.kind>=2){dcfg.kind=e.target.checked?3:2;dictRedraw()}};
+$('dsetSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.set=+b.dataset.set;dictRedraw()};
+$('dsizeSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.size=+b.dataset.size;dictRedraw()};
+$('newWords').onclick=()=>{dcfg.seed=Math.floor(Math.random()*1048576);dictRedraw()};
+$('pSlow').onchange=e=>{dcfg.slow=e.target.checked?1:0;store.set('kana-dict',dcfg)};
+$('pMeanT').onchange=e=>{dcfg.mean=e.target.checked?1:0;store.set('kana-dict',dcfg);renderPlayer()};
+$('pAuto').onchange=e=>{dcfg.auto=e.target.checked?1:0;store.set('kana-dict',dcfg);if(!dcfg.auto&&pState==='waiting'){stopSpeech();renderPlayer()}};
+$('pSay').onclick=()=>{if(pState!=='idle'){stopSpeech();renderPlayer();return}if(noVoice){if(pIdx<pWords.length-1){pIdx++;renderPlayer()}return}playAt(pIdx)};
+$('pNext').onclick=()=>{if(noVoice){stopSpeech();pIdx=Math.min(pWords.length-1,pIdx+1);renderPlayer();return}playAt(pIdx+1)};
+$('pPrev').onclick=()=>{if(noVoice){stopSpeech();pIdx=Math.max(0,pIdx-1);renderPlayer();return}playAt(pIdx-1)};
+$('pReveal').onclick=()=>{revealed=!revealed;renderPlayer()};
+$('dlPngD').onclick=()=>savePng(dcfg);$('dlPdfD').onclick=e=>savePdf(e.currentTarget,dcfg);
+$('codeLoad').onclick=()=>{const raw=$('codeIn').value.trim().replace(/\s+/g,''),v=parseInt(raw,36),m=$('codeMsg');
+  if(!raw||!isFinite(v)||v<DBASE||v>=236**4){m.textContent=v<DBASE?'That code is for a practice sheet, not a dictation sheet.':'That code doesn’t look right. It’s printed under “Sheet code” at the bottom of the sheet.';return}
+  const d=decodeD(v);if(d.size<1||d.size>6||d.set>2){m.textContent='That code doesn’t look right.';return}
+  Object.assign(dcfg,{set:d.set,size:d.size,kind:d.kind,seed:d.seed});dictRedraw();m.textContent='Loaded: '+describe(dcfg)+'.'};
+$('codeIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('codeLoad').click()}};
+try{speechSynthesis.onvoiceschanged=syncVoices}catch(e){}
+$('pVoiceSel').onchange=e=>{const v=jaVoices()[+e.target.value];if(v){dcfg.voice=v.name;store.set('kana-dict',dcfg)}};
+setTimeout(syncVoices,300);
 
 /* ---------- UI: check ---------- */
 let last=null;const MARK={good:'◯',ok:'△',bad:'✕'};
 function drawMarked(res){const c=$('marked'),ppm=res.sheetPpm,{s:CELL,gx:GX,gy:GY}=res.g,q=CELL/22;c.width=res.sheet.w;c.height=res.sheet.h;const x=c.getContext('2d'),id=x.createImageData(c.width,c.height);
   for(let i=0;i<res.sheet.d.length;i++){const v=res.sheet.d[i];id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}x.putImageData(id,0,0);
   x.save();x.scale(ppm,ppm);x.lineCap='round';x.lineJoin='round';
-  for(const cell of res.cells){const X=GX+cell.k*CELL,Y=GY+cell.r*CELL,cx=X+CELL/2,cy=Y+CELL/2;
+  for(const cell of res.cells){const X=cell.X??GX+cell.k*CELL,Y=cell.Y??GY+cell.r*CELL,cx=X+CELL/2,cy=Y+CELL/2;
     if(cell.skipped||cell.empty)continue;x.strokeStyle='rgba(214,49,38,.88)';x.fillStyle='rgba(214,49,38,.95)';x.lineWidth=Math.max(.3,.75*q);
     if(cell.status==='good'){x.beginPath();x.ellipse(cx,cy,9.2*q,8.6*q,-.2,0,Math.PI*2);x.stroke()}
     else if(cell.status==='ok'){x.beginPath();x.moveTo(X+CELL-7*q,Y+6.6*q);x.lineTo(X+CELL-3.6*q,Y+1.8*q);x.lineTo(X+CELL-1.4*q,Y+6.6*q);x.closePath();x.stroke()}
     else{x.fillStyle='rgba(214,49,38,.13)';x.fillRect(X+.3*q,Y+.3*q,CELL-.6*q,CELL-.6*q);x.beginPath();x.moveTo(X+CELL-6.5*q,Y+1.8*q);x.lineTo(X+CELL-1.8*q,Y+6.5*q);x.moveTo(X+CELL-1.8*q,Y+1.8*q);x.lineTo(X+CELL-6.5*q,Y+6.5*q);x.stroke()}
     if(CELL>=10){x.fillStyle='rgba(214,49,38,.95)';x.font=`600 ${3.2*q}px system-ui, sans-serif`;x.textAlign='right';x.fillText(cell.score,X+CELL-1.2*q,Y+CELL-1.3*q)}}
-  if(sel){x.strokeStyle='#26406e';x.lineWidth=Math.max(.35,.8*q);x.strokeRect(GX+sel.k*CELL+.4*q,GY+sel.r*CELL+.4*q,CELL-.8*q,CELL-.8*q)}
+  if(res.dict)for(const row of res.rows){if(row.verdict==='blank')continue;const nw=res.g.numW,cx=row.nx+nw/2,cy=row.ny+CELL/2,q=Math.min(nw,CELL)/22;x.strokeStyle='rgba(214,49,38,.9)';x.lineWidth=Math.max(.3,.85*q);
+    if(row.verdict==='good'){x.beginPath();x.ellipse(cx,cy,9.6*q,9*q,-.2,0,Math.PI*2);x.stroke()}
+    else if(row.verdict==='ok'){x.beginPath();x.moveTo(cx-6*q,cy+5*q);x.lineTo(cx,cy-6*q);x.lineTo(cx+6*q,cy+5*q);x.closePath();x.stroke()}
+    else{x.beginPath();x.moveTo(cx-6*q,cy-6*q);x.lineTo(cx+6*q,cy+6*q);x.moveTo(cx+6*q,cy-6*q);x.lineTo(cx-6*q,cy+6*q);x.stroke()}}
+  if(sel){x.strokeStyle='#26406e';x.lineWidth=Math.max(.35,.8*q);x.strokeRect((sel.X??GX+sel.k*CELL)+.4*q,(sel.Y??GY+sel.r*CELL)+.4*q,CELL-.8*q,CELL-.8*q)}
   x.restore()}
 let sel=null;
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -579,19 +810,34 @@ function stripHtml(ch){const S=window.KANA_STROKES&&KANA_STROKES[ch];if(!S)retur
   const frames=S.map((_,i)=>{const [sx,sy]=startOf(S[i][0]);return `<figure><svg viewBox="0 0 109 109">${S.slice(0,i+1).map((t,j)=>`<path d="${t[0]}" fill="none" stroke="${j===i?'#cf3428':'#b4b7c2'}" stroke-width="${j===i?6:5}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<circle cx="${sx}" cy="${sy}" r="6" fill="#cf3428"/></svg>${i+1}</figure>`}).join('');
   return `<div class="sohead"><h3 style="margin:0">Stroke order · ${S.length} stroke${S.length>1?'s':''}</h3><button class="btn alt" id="playSo" style="min-height:40px;padding:8px 14px">▶ Play</button></div>
    <p class="note" style="margin:2px 0 0">The dot marks where each stroke starts. A photo can't show your stroke order, so check it against these.</p><div class="so">${frames}</div>`}
-function showDetail(cell){sel=cell;drawMarked(last);const d=$('detail');d.hidden=false;const inf=INFO[cell.target];
+function showDetail(cell){sel=cell;drawMarked(last);const d=$('detail');d.hidden=false;const tgt=cell.target,inf=tgt?INFO[tgt]:null,refCh=inf&&inf.small||tgt;
+  const row=last.dict?last.rows[cell.r]:null;
   let body;if(cell.skipped)body='<p>This is the tracing box, so it isn’t marked.</p>';
-  else if(cell.empty)body='<p>This box looks empty. If you wrote here, the ink may be too faint for the photo; try a darker pen or better light.</p>';
+  else if(cell.empty)body=row?(row.verdict==='blank'?`<p>Word ${cell.r+1} wasn’t written. It was <b class="kana" style="font-size:20px">${esc(row.w)}</b> (${esc(row.m)}).</p>`:'<p>Nothing written in this box.</p>'):'<p>This box looks empty. If you wrote here, the ink may be too faint for the photo; try a darker pen or better light.</p>';
+  else if(!tgt)body=`<p><span class="mk">✕</span> Extra box: this word has ${[...row.w].length} kana. It reads most like <span class="kana" style="font-size:20px">${esc(cell.reads[0].c)}</span>.</p>`;
   else body=`<p><span class="mk">${MARK[cell.status]}</span> <b>${cell.score}</b>/100 · ${cell.status==='good'?'reads clearly as the target':cell.status==='ok'?'readable, but close to a look-alike':'reads as a different character'}</p>
    <p class="note" style="margin:0">Closest matches: ${cell.reads.map(r=>`<span class="kana" style="font-size:18px">${esc(r.c)}</span> ${(r.sim*100).toFixed(0)}`).join(' · ')}</p>
    ${cell.notes.length?'<ul>'+cell.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''}`;
-  d.innerHTML=`<h3>Row ${cell.r+1}, box ${cell.k}</h3><div class="pair"><figure><canvas id="cropCv" width="${cell.crop.w}" height="${cell.crop.h}"></canvas>Yours</figure><figure>${refHtml(cell.target)}${esc(inf.r)}</figure></div>${body}${stripHtml(cell.target)}`;
+  const head=row?`${row.kana?'Kana':'Word'} ${cell.r+1}: <span class="kana">${esc(row.w)}</span> <span class="note" style="font:400 15px system-ui">${esc(row.m)}${row.verdict!=='blank'?' · you wrote '+esc(row.readAs):''}</span>`:`Row ${cell.r+1}, box ${cell.k}`;
+  d.innerHTML=`<h3>${head}</h3><div class="pair"><figure><canvas id="cropCv" width="${cell.crop.w}" height="${cell.crop.h}"></canvas>${row?'Box '+cell.k:'Yours'}</figure>${tgt?`<figure>${refHtml(refCh)}${esc(inf.r)}</figure>`:''}</div>${body}${tgt?stripHtml(refCh):''}`;
   const pb=$('playSo');if(pb)pb.onclick=()=>{const sv=$('refSvg');if(!sv)return;sv.classList.remove('play');void sv.getBoundingClientRect();sv.classList.add('play')};
   const cc=$('cropCv').getContext('2d'),im=cc.createImageData(cell.crop.w,cell.crop.h);cell.crop.d.forEach((v,i)=>{im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255});cc.putImageData(im,0,0);
   if(window.innerWidth<820)d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
 $('marked').onclick=e=>{if(!last)return;const c=$('marked'),r=c.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*W,Y=(e.clientY-r.top)/r.height*H;
-  const g=last.g,k=Math.floor((X-g.gx)/g.s),row=Math.floor((Y-g.gy)/g.s);if(k<1||k>=g.cols||row<0||row>=g.rows)return;showDetail(last.cells.find(q=>q.r===row&&q.k===k))};
-function showResults(res){last=res;sel=null;$('resultArea').hidden=false;$('detail').hidden=true;drawMarked(res);
+  const g=last.g;if(last.dict){const hit=last.cells.find(q=>X>=q.X&&X<q.X+g.s&&Y>=q.Y&&Y<q.Y+g.s);if(hit)showDetail(hit);return}
+  const k=Math.floor((X-g.gx)/g.s),row=Math.floor((Y-g.gy)/g.s);if(k<1||k>=g.cols||row<0||row>=g.rows)return;showDetail(last.cells.find(q=>q.r===row&&q.k===k))};
+function dictTip(r){if(r.verdict==='blank')return 'Not written';const t=['You wrote '+r.readAs];if(r.kana){const c=r.cells[0];if(c&&c.status!=='good'&&c.notes[0])t.push(c.notes[0]);return t.join(' · ')}
+  if(r.missing.length)t.push('missing '+r.missing.join(''));if(r.extra)t.push(r.extra+' extra box'+(r.extra>1?'es':''));
+  if(!r.missing.length&&!r.extra){const w=r.cells.filter(c=>c.target).sort((p,q)=>p.score-q.score)[0];if(w&&w.status!=='good'&&w.notes[0])t.push(w.notes[0])}return t.join(' · ')}
+function showDictResults(res){last=res;sel=null;$('resultArea').hidden=false;$('detail').hidden=true;drawMarked(res);
+  const n={good:0,ok:0,bad:0,blank:0};res.rows.forEach(r=>n[r.verdict]++);const tot=res.rows.length,f=n.good/tot;
+  $('overall').innerHTML=`${n.good}<small>/${tot}</small>`;
+  $('nEmpty').dataset.unit=res.cfg.kind>=2?'kana':'words';
+  $('verdict').textContent=n.blank===tot?'No writing found':n.good===tot?'Perfect dictation':f>=.7?'Well heard and well written':f>=.4?'Getting there':'Keep listening and practising';
+  $('nGood').textContent=n.good;$('nOk').textContent=n.ok;$('nBad').textContent=n.bad;$('nEmpty').textContent=n.blank?n.blank+(res.cfg.kind>=2?' kana':' words')+' not written':'';
+  $('rowList').innerHTML=res.rows.map(r=>`<button class="row" data-r="${r.r}"><span class="kana" style="font-size:22px">${r.r+1}</span><span><b class="kana" style="font-size:22px">${esc(r.w)}</b> <span class="note">${esc(r.m)}</span><span class="tip">${esc(dictTip(r))}</span><span class="marks">${r.cells.map(c=>MARK[c.status]).join('')}</span></span><span class="pct mk" style="font-size:26px">${r.verdict==='blank'?'–':MARK[r.verdict]}</span></button>`).join('');
+  const hist=store.get('kana-hist',{});res.cells.filter(c=>c.target&&!c.empty).forEach(c=>{const k=INFO[c.target].small||c.target;if(!INFO[k]||INFO[k].row<0)return;(hist[k]=hist[k]||[]).push(c.score);hist[k]=hist[k].slice(-20)});store.set('kana-hist',hist);renderHistory()}
+function showResults(res){if(res.dict)return showDictResults(res);last=res;sel=null;$('resultArea').hidden=false;$('detail').hidden=true;drawMarked(res);
   const g=res.cells.filter(c=>!c.empty&&!c.skipped),n={good:0,ok:0,bad:0};g.forEach(c=>n[c.status]++);
   const avg=g.length?Math.round(g.reduce((t,c)=>t+c.score,0)/g.length):0;
   $('overall').innerHTML=g.length?avg+'<small>/100</small>':'–';
@@ -604,7 +850,7 @@ function showResults(res){last=res;sel=null;$('resultArea').hidden=false;$('deta
   // history
   const hist=store.get('kana-hist',{});g.forEach(c=>{(hist[c.target]=hist[c.target]||[]).push(c.score);hist[c.target]=hist[c.target].slice(-20)});store.set('kana-hist',hist);renderHistory()}
 $('rowList').onclick=e=>{const b=e.target.closest('.row');if(!b||!last)return;const r=+b.dataset.r;const cs=last.cells.filter(c=>c.r===r&&!c.skipped);
-  const pick=cs.filter(c=>!c.empty).sort((p,q)=>p.score-q.score)[0]||cs[0];showDetail(pick)};
+  const pick=cs.filter(c=>!c.empty).sort((p,q)=>(p.target?p.score:-1)-(q.target?q.score:-1))[0]||cs[0];showDetail(pick)};
 let weak=[];
 function renderHistory(){const hist=store.get('kana-hist',{});weak=Object.entries(hist).map(([c,a])=>({c,avg:a.reduce((t,v)=>t+v,0)/a.length,n:a.length})).filter(w=>w.avg<85).sort((a,b)=>a.avg-b.avg).slice(0,6);
   $('historyArea').hidden=!weak.length;$('weakList').innerHTML=weak.map(w=>`<span>${esc(w.c)}<small>${Math.round(w.avg)}</small></span>`).join('')}
@@ -619,14 +865,16 @@ const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');handleFile(e.dataTransfer.files[0])};
 
 /* ---------- tabs ---------- */
-function go(v){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));$('view-make').hidden=v!=='make';$('view-check').hidden=v!=='check';
-  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}if(v==='make')redraw();else setTimeout(()=>templates(cfg.script===1?1:0).then(()=>templates(cfg.script===1?0:1)),400)}
+function go(v){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.view===v));['make','dict','check'].forEach(n=>$('view-'+n).hidden=v!==n);
+  if(v!=='dict'&&pState!=='idle'){stopSpeech();renderPlayer()}
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}if(v==='make')redraw();else if(v==='dict')dictRedraw(true);else setTimeout(()=>templates(cfg.script===1?1:0).then(()=>templates(cfg.script===1?0:1)).then(()=>templates(2)),400)}
+const VIEWS={'#check':'check','#dict':'dict'};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.view));
-addEventListener('hashchange',()=>go(location.hash==='#check'?'check':'make'));
-go(location.hash==='#check'?'check':'make');renderHistory();
-const ro=new ResizeObserver(()=>{if(!$('view-make').hidden)redraw()});ro.observe($('preview'));
-if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
-window.KS={geom,drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
+addEventListener('hashchange',()=>go(VIEWS[location.hash]||'make'));
+pWords=dictItems(dcfg);go(VIEWS[location.hash]||'make');renderHistory();
+const ro=new ResizeObserver(()=>{if(!$('view-make').hidden)redraw();if(!$('view-dict').hidden)dictRedraw(true)});ro.observe($('preview'));ro.observe($('dpreview'));
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}
+window.KS={dcfg,dictRedraw,dictWords,dictItems,dgeom,itemPos,encodeD,decodeD,geom,drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
