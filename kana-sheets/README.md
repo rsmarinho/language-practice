@@ -1,6 +1,6 @@
 # Kana sheets
 
-Print a hiragana or katakana practice sheet, write on it by hand, photograph it, and get every box marked ◯ (good), △ (close to a look-alike) or ✕ (redo), with a score and a short tip.
+Print a hiragana or katakana practice sheet or a dictation sheet, write on it by hand, photograph it, and get every box marked ◯ (good), △ (close to a look-alike) or ✕ (redo), with a score and a short tip.
 
 Everything runs in the browser. Nothing is uploaded.
 
@@ -42,6 +42,28 @@ By box size, 3 sheets each:
 
 At 6 mm the photo needs to be close and sharp: the sheet should fill the frame. The correct-character rate is 90% ◯ for the more natural-looking test hand and lower for a very bubbly "gal-moji" style. These numbers come from fonts, not real handwriting, so check them against real sheets.
 
+## Dictation
+
+The Dictation tab prints a blank numbered sheet and reads the items aloud with the device's own Japanese voice (Web Speech API). Nothing is sent anywhere except to an online voice, which the voice menu marks as "(online)". If the device has no Japanese voice, the item is shown on screen so a partner can read it.
+
+- **Words:** 149 hiragana and 104 katakana beginner words with English meanings, each in a numbered slot of 7 boxes (the longest word is 7 kana). The number of columns depends on box size: 1 column at 16 and 14 mm, 2 at 12 and 10 mm, 3 at 8 mm, 4 at 6 mm. Columns are always full; words repeat only after the whole list has been used.
+- **Single kana:** a number and one box per item, filling the page: 78 kana at 16 mm up to 612 at 6 mm. ゛゜ kana are optional. を, ぢ and づ are left out because they sound like お, じ and ず. Single kana are spoken in katakana form so は and へ aren't read as particles, and in mixed sets the app says ひらがなの… or カタカナの….
+- **Player:** ▶ reads 「N番」 then the item twice. Options: Slow, Auto-advance (pause scales with word length), Show meaning (words only), Show the answer, a voice menu, and loading a printed sheet by its code.
+- **Marking:** single kana are marked like practice boxes. Words are aligned to what was written by edit distance, so a missing or extra kana is named without shifting the rest. Small ゃゅょっ are recognised by shape plus size (under 62% of the box). A near miss on the top match inside a word counts as △, not ✕.
+- **Sheet code:** dictation uses the last slot above the practice codes (2³⁰ + 7·2²⁸): 3-bit box size, 2-bit script set, 2-bit kind (0 = first one-word-per-row layout, 1 = words in columns, 2 = single kana, 3 = with ゛゜) and a 20-bit seed.
+
+Synthetic dictation tests (`dev/test_dict.py`, held-out handwriting fonts):
+
+| Sheet | Correct items accepted (◯ or △) | Items with mistakes marked ✕ |
+|---|---|---|
+| Words, 16 mm | 84% | 21 of 21 |
+| Words, 12 mm (2 columns) | 77% | 36 of 37 (1 △) |
+| Words, 6 mm (4 columns) | 61% | 40 of 41 (1 marked ◯) |
+| Single kana, 16 mm | 94% | 48 of 50 (2 △) |
+| Single kana, 6 mm (612 kana) | 89% | 117 of 120 (3 △) |
+
+All blank items were detected. For word dictation, 8 mm boxes or larger work best.
+
 ## Stroke hints
 
 Each character's detail view shows its stroke order, with a ▶ Play animation and a strip with one frame per stroke (start dots in red). Sheets with 12 mm boxes or larger can show numbered strokes on the model character. The data in `strokes.js` is converted from [KanjiVG](https://kanjivg.tagaini.net/) (© Ulrich Apel, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), in the same format as `kanji/strokes.js`.
@@ -54,6 +76,7 @@ Each character's detail view shows its stroke order, with a ▶ Play animation a
 ## Files
 
 - `index.html`: the whole app (inline CSS and JS).
-- `strokes.js`: KanjiVG stroke paths for all 142 kana (CC BY-SA 3.0). It loads js-aruco2 2.0.0 from jsDelivr, jsPDF 2.5.1 from cdnjs on demand, and fonts from Google Fonts.
+- `strokes.js`: KanjiVG stroke paths for all 142 kana (CC BY-SA 3.0).
+- `dev/test_dict.py`: the dictation test (words, single kana, misspellings, missing and extra kana, blank rows). It loads js-aruco2 2.0.0 from jsDelivr, jsPDF 2.5.1 from cdnjs on demand, and fonts from Google Fonts.
 - `sw.js`, `manifest.webmanifest`, icons: installable PWA that works offline after the first visit.
 - `dev/`: the end-to-end test harness (see the docstring in `test_scan.py`).
