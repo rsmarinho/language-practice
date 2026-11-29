@@ -86,7 +86,7 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
 .row:focus-visible{outline:3px solid color-mix(in srgb,var(--ind) 55%,transparent)}
 .row .kana{font-size:34px;line-height:1;text-align:center}
 .row .r{font-size:13px;color:var(--mute)}
-.row .marks{font-family:"Klee One",serif;color:var(--red);letter-spacing:2px;font-size:17px}
+.row .marks{font-family:"Klee One",serif;color:var(--red);letter-spacing:2px;font-size:17px;display:block;word-break:break-all;line-height:1.35}
 .row .pct{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;text-align:right;white-space:nowrap}
 .row .tip{font-size:13px;color:var(--mute);display:block;margin-top:2px}
 .detail{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--card);margin-bottom:16px}
@@ -137,6 +137,16 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
     <fieldset><legend>Rows to practise</legend>
       <div class="seg" id="rowSeg"></div>
       <div class="mini"><button class="link" id="allBasic">All basic</button><button class="link" id="allDak">All with ゛ ゜</button><button class="link" id="clearRows">Clear</button></div>
+    </fieldset>
+    <fieldset><legend>Box size</legend>
+      <div class="seg" id="sizeSeg">
+        <button class="chip" data-size="0" aria-pressed="true"><span class="kana">22</span><small>mm</small></button>
+        <button class="chip" data-size="1" aria-pressed="false"><span class="kana">12</span><small>mm</small></button>
+        <button class="chip" data-size="2" aria-pressed="false"><span class="kana">10</span><small>mm</small></button>
+        <button class="chip" data-size="3" aria-pressed="false"><span class="kana">8</span><small>mm</small></button>
+        <button class="chip" data-size="4" aria-pressed="false"><span class="kana">6</span><small>mm</small></button>
+      </div>
+      <p class="note" style="margin:8px 0 0">Smaller boxes fit more practice on a page but need a sharper, closer photo.</p>
     </fieldset>
     <fieldset><legend>Prompt column</legend>
       <label class="check"><input type="radio" name="prompt" value="1" checked><span>Show the model character <span class="note">— copy practice</span></span></label>
@@ -229,18 +239,24 @@ const HINTS={'シツ':'シ: short strokes sit on the left and the long stroke sw
 function hintFor(a,b){return HINTS[a+b]||HINTS[b+a]}
 
 /* ---------- geometry (mm) ---------- */
-const W=210,H=297,MK=14,U=MK/8,GX=17,GY=32,CELL=22,COLS=8,NROW=10,INS=1.7;
+const W=210,H=297,MK=14,U=MK/8;
+const SIZES=[22,12,10,8,6];
+function geom(c){const s=SIZES[c.size||0]||22;if(s===22)return{s,cols:8,rows:10,gx:17,gy:32,ins:1.7};
+  const cols=Math.floor(176/s),rows=Math.floor(220/s);return{s,cols,rows,gx:105-cols*s/2,gy:32,ins:Math.max(.55,s*.08)}}
 const CORNERS=[[10,10],[186,10],[186,273],[10,273]];
 const CODES=[[40,273],[58,273],[76,273],[94,273]];
 const BASE=236;
 let DICT=null; function dict(){return DICT||(DICT=new AR.Dictionary('ARUCO_MIP_36h12'))}
 
 /* ---------- payload ---------- */
-function encode(c){return c.script+c.model*4+c.trace*8+c.rows*16+c.seed*1048576}
-function decode(v){return{script:v%4,model:Math.floor(v/4)%2,trace:Math.floor(v/8)%2,rows:Math.floor(v/16)%65536,seed:Math.floor(v/1048576)%1024}}
+// 22 mm sheets keep the original 30-bit code; smaller boxes use 2^30 + size slot, with an 8-bit seed
+function norm(c){const size=c.size||0;return Object.assign({},c,{size,seed:size?c.seed%256:c.seed%1024})}
+function encode(c){c=norm(c);const v=c.script+c.model*4+c.trace*8+c.rows*16+c.seed*1048576;return c.size?2**30+(c.size-1)*2**28+v:v}
+function decode(v){let size=0;if(v>=2**30){const r=v-2**30;size=1+Math.floor(r/2**28);v=r%2**28}
+  return{script:v%4,model:Math.floor(v/4)%2,trace:Math.floor(v/8)%2,rows:Math.floor(v/16)%65536,seed:Math.floor(v/1048576)%1024,size}}
 function digits(v){const d=[];for(let i=0;i<4;i++){d.push(v%BASE);v=Math.floor(v/BASE)}return d}
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function sheetChars(c){
+function sheetChars(c){c=norm(c);const NROW=geom(c).rows;
   const rng=mulberry(c.seed*7919+c.rows*31+c.script*3+1);let pool=[];
   ROWS.forEach((r,i)=>{if(c.rows>>i&1)for(let j=0;j<[...r[1]].length;j++)pool.push([i,j])});
   if(pool.length>NROW){for(let i=pool.length-1;i>0;i--){const k=Math.floor(rng()*(i+1));[pool[i],pool[k]]=[pool[k],pool[i]]}pool=pool.slice(0,NROW)}
@@ -250,9 +266,9 @@ function sheetChars(c){
 /* ---------- drawing the sheet ---------- */
 function drawMarker(ctx,id,x,y){const code=dict().codeList[id];ctx.fillStyle='#000';ctx.fillRect(x,y,MK,MK);ctx.fillStyle='#fff';
   for(let r=0;r<6;r++)for(let q=0;q<6;q++)if(code[r*6+q]==='1')ctx.fillRect(x+U*(1+q)-.01,y+U*(1+r)-.01,U+.02,U+.02)}
-function describe(c){const sc=['Hiragana','Katakana','Mixed'][c.script];const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
+function describe(c){const sc=['Hiragana','Katakana','Mixed'][c.script]+(c.size?' · '+SIZES[c.size]+' mm boxes':'');const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
   return sc+' · '+(rows.length>6?rows.length+' rows':rows.join(' '))+' · '+(c.model?'copy':'from memory')}
-function drawSheet(canvas,c,ppm){
+function drawSheet(canvas,c,ppm){c=norm(c);const g=geom(c),CELL=g.s,COLS=g.cols,NROW=g.rows,GX=g.gx,GY=g.gy,small=CELL<12;
   canvas.width=Math.round(W*ppm);canvas.height=Math.round(H*ppm);
   const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(ppm,0,0,ppm,0,0);
@@ -266,24 +282,25 @@ function drawSheet(canvas,c,ppm){
   // grid
   for(let r=0;r<NROW;r++){const y=GY+r*CELL;
     ctx.fillStyle='#f2f2f2';ctx.fillRect(GX,y,CELL,CELL);
-    for(let k=1;k<COLS;k++){const x=GX+k*CELL;ctx.strokeStyle='#d0d0d0';ctx.lineWidth=.18;ctx.setLineDash([.9,.9]);
-      ctx.beginPath();ctx.moveTo(x+CELL/2,y+1.2);ctx.lineTo(x+CELL/2,y+CELL-1.2);ctx.moveTo(x+1.2,y+CELL/2);ctx.lineTo(x+CELL-1.2,y+CELL/2);ctx.stroke()}
+    if(CELL>=10)for(let k=1;k<COLS;k++){const x=GX+k*CELL,m=CELL*.055;ctx.strokeStyle='#d0d0d0';ctx.lineWidth=.18;ctx.setLineDash([CELL*.041,CELL*.041]);
+      ctx.beginPath();ctx.moveTo(x+CELL/2,y+m);ctx.lineTo(x+CELL/2,y+CELL-m);ctx.moveTo(x+m,y+CELL/2);ctx.lineTo(x+CELL-m,y+CELL/2);ctx.stroke()}
     ctx.setLineDash([]);
     const ch=chars[r],inf=INFO[ch];ctx.textAlign='center';ctx.fillStyle='#111';
-    if(c.model){ctx.font='600 14px "Klee One", serif';ctx.textBaseline='middle';ctx.fillText(ch,GX+CELL/2,y+CELL/2-1.6);
-      ctx.font='3px system-ui, sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='#555';ctx.fillText(inf.r,GX+CELL/2,y+CELL-1.4)}
-    else{ctx.font='600 7px system-ui, sans-serif';ctx.textBaseline='middle';ctx.fillText(inf.r,GX+CELL/2,y+CELL/2-1);
-      ctx.font='2.6px system-ui, sans-serif';ctx.fillStyle='#666';ctx.fillText(inf.s?'katakana':'hiragana',GX+CELL/2,y+CELL-3)}
-    if(c.trace){ctx.font='400 15px "Klee One", serif';ctx.textBaseline='middle';ctx.fillStyle='#d6d6d6';ctx.fillText(ch,GX+CELL*1.5,y+CELL/2)}
+    if(c.model){ctx.font=`600 ${CELL*(CELL>=10?.64:.74)}px "Klee One", serif`;ctx.textBaseline='middle';ctx.fillText(ch,GX+CELL/2,y+CELL/2-(CELL>=10?CELL*.073:0));
+      if(CELL>=10){ctx.font=`${CELL*.136}px system-ui, sans-serif`;ctx.textBaseline='alphabetic';ctx.fillStyle='#555';ctx.fillText(inf.r,GX+CELL/2,y+CELL*.936)}}
+    else if(!small){ctx.font=`600 ${CELL*.32}px system-ui, sans-serif`;ctx.textBaseline='middle';ctx.fillText(inf.r,GX+CELL/2,y+CELL/2-CELL*.045);
+      ctx.font=`${CELL*.118}px system-ui, sans-serif`;ctx.fillStyle='#666';ctx.fillText(inf.s?'katakana':'hiragana',GX+CELL/2,y+CELL*.864)}
+    else{const t=inf.s?inf.r.toUpperCase():inf.r;ctx.font=`600 ${Math.min(CELL*.36,CELL*.95/(t.length*.62))}px system-ui, sans-serif`;ctx.textBaseline='middle';ctx.fillText(t,GX+CELL/2,y+CELL/2)}
+    if(c.trace){ctx.font=`400 ${CELL*.68}px "Klee One", serif`;ctx.textBaseline='middle';ctx.fillStyle='#d6d6d6';ctx.fillText(ch,GX+CELL*1.5,y+CELL/2)}
   }
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.strokeStyle='#555';ctx.lineWidth=.22;
+  ctx.strokeStyle='#555';ctx.lineWidth=small?.16:.22;
   for(let k=0;k<=COLS;k++){ctx.beginPath();ctx.moveTo(GX+k*CELL,GY);ctx.lineTo(GX+k*CELL,GY+NROW*CELL);ctx.stroke()}
   for(let r=0;r<=NROW;r++){ctx.beginPath();ctx.moveTo(GX,GY+r*CELL);ctx.lineTo(GX+COLS*CELL,GY+r*CELL);ctx.stroke()}
   ctx.strokeStyle='#222';ctx.lineWidth=.45;ctx.strokeRect(GX,GY,COLS*CELL,NROW*CELL);
   ctx.fillStyle='#444';ctx.font='3px system-ui, sans-serif';
   ctx.fillText('Write each character in the boxes, a dark pen or soft pencil works best.',GX,GY+NROW*CELL+7);
-  ctx.fillText('Then photograph the whole sheet, flat, with all six black squares visible.',GX,GY+NROW*CELL+11.5);
+  ctx.fillText('Then photograph the whole sheet, flat, with all six black squares visible.'+(small&&!c.model?' UPPERCASE romaji = katakana.':''),GX,GY+NROW*CELL+11.5);
   ctx.font='2.6px system-ui, sans-serif';ctx.fillStyle='#777';ctx.fillText('Sheet code',113,278.5);
   ctx.font='600 3.6px system-ui, sans-serif';ctx.fillStyle='#333';ctx.fillText(encode(c).toString(36).toUpperCase(),113,283.5);
   return chars}
@@ -314,7 +331,7 @@ function sample(img,map,X0,Y0,wmm,hmm,ppm){const w=Math.round(wmm*ppm),h=Math.ro
   return{w,h,d:o}}
 async function loadPhoto(file){
   let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(file)}
-  const k=Math.min(1,3200/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+  const k=Math.min(1,4096/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,w,h);
   return{cv,w,h,g:grayOf(ctx,w,h)}}
 function detect(img){
@@ -343,7 +360,7 @@ function locate(img){
     if(!best)return{err:'Found the corners but couldn’t read the sheet code along the bottom. Keep the bottom row of squares sharp and unshadowed.'};
     const hit=best.m;dig.push(hit.id-4);const s=sq(...CODES[i]);for(let q=0;q<4;q++)P.push([s[q][0],s[q][1],hit.c[q][0],hit.c[q][1]])}
   const v=dig[0]+dig[1]*BASE+dig[2]*BASE*BASE+dig[3]*BASE*BASE*BASE,cfg=decode(v);
-  if(!cfg.rows||cfg.script>2)return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
+  if(!cfg.rows||cfg.script>2||cfg.size>4)return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
   map=fitH(P)||map;
   let fitErr=0;P.forEach(p=>{const [x,y]=map(p[0],p[1]);fitErr+=Math.hypot(x-p[2],y-p[3])});fitErr/=P.length;
   const [ax,ay]=map(0,0),[bx,by]=map(W,0);const ppmPhoto=Math.hypot(bx-ax,by-ay)/W;
@@ -417,7 +434,7 @@ async function buildTemplates(s){const onProg=p=>progCb&&progCb(p);const fonts=a
 
 /* ---------- marking one box ---------- */
 const T_GOOD=.80,T_OK=.70;
-function analyseCell(crop,ppm){const {w,h,d}=crop;
+function analyseCell(crop,ppm,inner){const {w,h,d}=crop;
   const hist=new Uint32Array(256);for(const v of d)hist[v]++;
   const pct=q=>{let t=0,lim=q*d.length;for(let i=0;i<256;i++){t+=hist[i];if(t>=lim)return i}return 255};
   const paper=pct(.75),dark=pct(.012),contrast=paper-dark;
@@ -430,7 +447,7 @@ function analyseCell(crop,ppm){const {w,h,d}=crop;
   // thicken thin pencil lines by one pixel before normalising
   const thick=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!clean[y*w+x])continue;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h)thick[Y*w+X]=1}}
   const bb=bboxOf(cs);return{empty:false,bin:clean,bb,fv:featFromBinary(thick,w,h,bb),
-    sizeMm:Math.max(bb.x1-bb.x0+1,bb.y1-bb.y0+1)/ppm,offMm:Math.hypot((bb.x0+bb.x1)/2-w/2,(bb.y0+bb.y1)/2-h/2)/ppm,asp:(bb.x1-bb.x0+1)/(bb.y1-bb.y0+1)}}
+    inner,sizeMm:Math.max(bb.x1-bb.x0+1,bb.y1-bb.y0+1)/ppm,offMm:Math.hypot((bb.x0+bb.x1)/2-w/2,(bb.y0+bb.y1)/2-h/2)/ppm,asp:(bb.x1-bb.x0+1)/(bb.y1-bb.y0+1)}}
 function classify(fv,list){return list.map(t=>{let m=-1;for(const v of t.fv){const s=dot(fv,v);if(s>m)m=s}return{c:t.c,sim:m,asp:t.asp}}).sort((a,b)=>b.sim-a.sim)}
 function mark(a,target,list){const ranks=classify(a.fv,list),ri=ranks.findIndex(r=>r.c===target),me=ranks[ri],top=ranks[0];
   const rel=me.sim-(ri===0?ranks[1].sim:top.sim);
@@ -441,9 +458,9 @@ function mark(a,target,list){const ranks=classify(a.fv,list),ri=ranks.findIndex(
   const gap=top.sim-me.sim;
   let status=ri===0&&me.sim>=T_GOOD&&rel>=.01?'good':(ri===0||gap<.055)&&me.sim>=T_OK?'ok':'bad';
   const notes=[],inf=INFO[target],other=ri===0?ranks[1]:top;
-  if(a.sizeMm<7)notes.push('Write it bigger, using most of the box.');
-  if(a.sizeMm>18)notes.push('It touches the edges, leave a little margin.');
-  if(a.offMm>3.6)notes.push('It sits off-centre in the box.');
+  if(a.sizeMm<a.inner*.38)notes.push('Write it bigger, using most of the box.');
+  if(a.sizeMm>a.inner*.97)notes.push('It touches the edges, leave a little margin.');
+  if(a.offMm>a.inner*.19)notes.push('It sits off-centre in the box.');
   const ar=a.asp/me.asp;if(ar>1.6)notes.push('It’s wider than usual for this character.');else if(ar<.62)notes.push('It’s narrower than usual for this character.');
   if(status!=='good'){const oi=INFO[other.c];
     if(inf.base&&other.c===inf.base)notes.push('The ゛ / ゜ marks seem to be missing or faint.');
@@ -457,36 +474,40 @@ async function scan(file,onProg){
   onProg(.03,'Reading the photo…');const img=await loadPhoto(file);
   onProg(.1,'Looking for the corner squares…');await new Promise(r=>setTimeout(r,20));
   const loc=locate(img);if(loc.err)throw new Error(loc.err);
-  const {map,cfg}=loc,chars=sheetChars(cfg);
-  if(loc.ppmPhoto<4)throw new Error('The sheet is too small in the photo. Move closer so it fills the frame.');
+  const {map,cfg}=loc,chars=sheetChars(cfg),g=geom(cfg),CELL=g.s,INS=g.ins,inner=CELL-2*INS;
+  const PPM=Math.min(14,Math.max(7,110/inner));
+  if(loc.ppmPhoto<Math.max(4,PPM*.55))throw new Error(CELL<22?`The sheet is too small in the photo for ${CELL} mm boxes. Move closer so the sheet fills the frame, and hold steady.`:'The sheet is too small in the photo. Move closer so it fills the frame.');
   const scripts=[...new Set(chars.map(c=>INFO[c].s))];
   for(let k=0;k<scripts.length;k++){await templates(scripts[k],p=>onProg(.15+.55*(k+p)/scripts.length,'Preparing reference shapes…'))}progCb=null;
   onProg(.75,'Marking each box…');await new Promise(r=>setTimeout(r,20));
-  const PPM=7,cells=[];
-  for(let r=0;r<NROW;r++)for(let k=1;k<COLS;k++){
-    const crop=sample(img,map,GX+k*CELL+INS,GY+r*CELL+INS,CELL-2*INS,CELL-2*INS,PPM);
+  const cells=[];
+  for(let r=0;r<g.rows;r++){if(r%4===3){onProg(.75+.22*r/g.rows,'Marking each box…');await new Promise(q=>setTimeout(q,0))}
+   for(let k=1;k<g.cols;k++){
+    const crop=sample(img,map,g.gx+k*CELL+INS,g.gy+r*CELL+INS,inner,inner,PPM);
     const cell={r,k,target:chars[r],crop,skipped:cfg.trace&&k===1};
-    if(!cell.skipped){const a=analyseCell(crop,PPM);cell.empty=a.empty;if(!a.empty)Object.assign(cell,mark(a,chars[r],TPL[INFO[chars[r]].s]))}
-    cells.push(cell)}
-  const sheet=sample(img,map,0,0,W,H,3);
-  onProg(1,'');return{cfg,chars,cells,sheet,fitErr:loc.fitErr,nc:loc.nc}}
+    if(!cell.skipped){const a=analyseCell(crop,PPM,inner);cell.empty=a.empty;if(!a.empty)Object.assign(cell,mark(a,chars[r],TPL[INFO[chars[r]].s]))}
+    cells.push(cell)}}
+  const sheetPpm=CELL>=12?3:5,sheet=sample(img,map,0,0,W,H,sheetPpm);
+  onProg(1,'');return{cfg,g,chars,cells,sheet,sheetPpm,fitErr:loc.fitErr,nc:loc.nc}}
 
 /* ---------- UI: make ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({script:0,model:1,trace:0,rows:0b111,seed:0},store.get('kana-cfg',{}));
+const cfg=Object.assign({script:0,model:1,trace:0,rows:0b111,seed:0,size:0},store.get('kana-cfg',{}));
 $('rowSeg').innerHTML=ROWS.map((r,i)=>`<button class="chip" data-row="${i}" aria-pressed="false"><span class="kana">${r[1][0]}</span><small>${r[0]}</small></button>`).join('');
 function syncControls(){
   document.querySelectorAll('#scriptSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.script===cfg.script));
   document.querySelectorAll('#rowSeg .chip').forEach(b=>{const i=+b.dataset.row;b.setAttribute('aria-pressed',!!(cfg.rows>>i&1));b.querySelector('.kana').textContent=[...ROWS[i][cfg.script===1?2:1]][0]});
   document.querySelector(`input[name=prompt][value="${cfg.model}"]`).checked=true;$('trace').checked=!!cfg.trace;
   const none=!cfg.rows;['dlPdf','dlPng','shuffle'].forEach(id=>$(id).disabled=none);
-  let pool=0;ROWS.forEach((r,i)=>{if(cfg.rows>>i&1)pool+=[...r[1]].length});
-  $('sheetInfo').textContent=none?'Pick at least one row.':`${Math.min(pool,NROW)} different characters on this sheet${pool>NROW?`, picked at random from ${pool}`:pool<NROW?', repeated to fill 10 rows':''}. 7 boxes each.`}
+  document.querySelectorAll('#sizeSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===(cfg.size||0)));
+  let pool=0;ROWS.forEach((r,i)=>{if(cfg.rows>>i&1)pool+=[...r[1]].length});const g=geom(cfg),NROW=g.rows;
+  $('sheetInfo').textContent=none?'Pick at least one row.':`${Math.min(pool,NROW)} different characters on this sheet${pool>NROW?`, picked at random from ${pool}`:pool<NROW?`, repeated to fill ${NROW} rows`:''}. ${g.cols-1} boxes each, ${(g.cols-1)*NROW} in all.`}
 let drawTimer=0;
 function redraw(){store.set('kana-cfg',cfg);syncControls();clearTimeout(drawTimer);if(!cfg.rows)return;
   drawTimer=setTimeout(async()=>{await sheetFonts();
     const cv=$('preview'),ppm=Math.min(5,Math.max(2.4,cv.clientWidth*(window.devicePixelRatio||1)/W));drawSheet(cv,cfg,ppm)},30)}
+$('sizeSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cfg.size=+b.dataset.size;redraw()};
 $('scriptSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cfg.script=+b.dataset.script;redraw()};
 $('rowSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cfg.rows^=1<<+b.dataset.row;redraw()};
 $('allBasic').onclick=()=>{cfg.rows=(cfg.rows&~0x7ff)|0x7ff;redraw()};
@@ -515,16 +536,16 @@ $('dlPdf').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;const o
 
 /* ---------- UI: check ---------- */
 let last=null;const MARK={good:'◯',ok:'△',bad:'✕'};
-function drawMarked(res){const c=$('marked'),ppm=3;c.width=res.sheet.w;c.height=res.sheet.h;const x=c.getContext('2d'),id=x.createImageData(c.width,c.height);
+function drawMarked(res){const c=$('marked'),ppm=res.sheetPpm,{s:CELL,gx:GX,gy:GY}=res.g,q=CELL/22;c.width=res.sheet.w;c.height=res.sheet.h;const x=c.getContext('2d'),id=x.createImageData(c.width,c.height);
   for(let i=0;i<res.sheet.d.length;i++){const v=res.sheet.d[i];id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}x.putImageData(id,0,0);
   x.save();x.scale(ppm,ppm);x.lineCap='round';x.lineJoin='round';
   for(const cell of res.cells){const X=GX+cell.k*CELL,Y=GY+cell.r*CELL,cx=X+CELL/2,cy=Y+CELL/2;
-    if(cell.skipped||cell.empty)continue;x.strokeStyle='rgba(214,49,38,.88)';x.fillStyle='rgba(214,49,38,.95)';x.lineWidth=.75;
-    if(cell.status==='good'){x.beginPath();x.ellipse(cx,cy,9.2,8.6,-.2,0,Math.PI*2);x.stroke()}
-    else if(cell.status==='ok'){x.beginPath();x.moveTo(X+CELL-7,Y+6.6);x.lineTo(X+CELL-3.6,Y+1.8);x.lineTo(X+CELL-1.4,Y+6.6);x.closePath();x.stroke()}
-    else{x.fillStyle='rgba(214,49,38,.10)';x.fillRect(X+.3,Y+.3,CELL-.6,CELL-.6);x.beginPath();x.moveTo(X+CELL-6.5,Y+1.8);x.lineTo(X+CELL-1.8,Y+6.5);x.moveTo(X+CELL-1.8,Y+1.8);x.lineTo(X+CELL-6.5,Y+6.5);x.stroke()}
-    x.fillStyle='rgba(214,49,38,.95)';x.font='600 3.2px system-ui, sans-serif';x.textAlign='right';x.fillText(cell.score,X+CELL-1.2,Y+CELL-1.3)}
-  if(sel){x.strokeStyle='#26406e';x.lineWidth=.8;x.strokeRect(GX+sel.k*CELL+.4,GY+sel.r*CELL+.4,CELL-.8,CELL-.8)}
+    if(cell.skipped||cell.empty)continue;x.strokeStyle='rgba(214,49,38,.88)';x.fillStyle='rgba(214,49,38,.95)';x.lineWidth=Math.max(.3,.75*q);
+    if(cell.status==='good'){x.beginPath();x.ellipse(cx,cy,9.2*q,8.6*q,-.2,0,Math.PI*2);x.stroke()}
+    else if(cell.status==='ok'){x.beginPath();x.moveTo(X+CELL-7*q,Y+6.6*q);x.lineTo(X+CELL-3.6*q,Y+1.8*q);x.lineTo(X+CELL-1.4*q,Y+6.6*q);x.closePath();x.stroke()}
+    else{x.fillStyle='rgba(214,49,38,.13)';x.fillRect(X+.3*q,Y+.3*q,CELL-.6*q,CELL-.6*q);x.beginPath();x.moveTo(X+CELL-6.5*q,Y+1.8*q);x.lineTo(X+CELL-1.8*q,Y+6.5*q);x.moveTo(X+CELL-1.8*q,Y+1.8*q);x.lineTo(X+CELL-6.5*q,Y+6.5*q);x.stroke()}
+    if(CELL>=10){x.fillStyle='rgba(214,49,38,.95)';x.font=`600 ${3.2*q}px system-ui, sans-serif`;x.textAlign='right';x.fillText(cell.score,X+CELL-1.2*q,Y+CELL-1.3*q)}}
+  if(sel){x.strokeStyle='#26406e';x.lineWidth=Math.max(.35,.8*q);x.strokeRect(GX+sel.k*CELL+.4*q,GY+sel.r*CELL+.4*q,CELL-.8*q,CELL-.8*q)}
   x.restore()}
 let sel=null;
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -538,7 +559,7 @@ function showDetail(cell){sel=cell;drawMarked(last);const d=$('detail');d.hidden
   const cc=$('cropCv').getContext('2d'),im=cc.createImageData(cell.crop.w,cell.crop.h);cell.crop.d.forEach((v,i)=>{im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255});cc.putImageData(im,0,0);
   if(window.innerWidth<820)d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
 $('marked').onclick=e=>{if(!last)return;const c=$('marked'),r=c.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*W,Y=(e.clientY-r.top)/r.height*H;
-  const k=Math.floor((X-GX)/CELL),row=Math.floor((Y-GY)/CELL);if(k<1||k>=COLS||row<0||row>=NROW)return;showDetail(last.cells.find(q=>q.r===row&&q.k===k))};
+  const g=last.g,k=Math.floor((X-g.gx)/g.s),row=Math.floor((Y-g.gy)/g.s);if(k<1||k>=g.cols||row<0||row>=g.rows)return;showDetail(last.cells.find(q=>q.r===row&&q.k===k))};
 function showResults(res){last=res;sel=null;$('resultArea').hidden=false;$('detail').hidden=true;drawMarked(res);
   const g=res.cells.filter(c=>!c.empty&&!c.skipped),n={good:0,ok:0,bad:0};g.forEach(c=>n[c.status]++);
   const avg=g.length?Math.round(g.reduce((t,c)=>t+c.score,0)/g.length):0;
@@ -574,7 +595,7 @@ addEventListener('hashchange',()=>go(location.hash==='#check'?'check':'make'));
 go(location.hash==='#check'?'check':'make');renderHistory();
 const ro=new ResizeObserver(()=>{if(!$('view-make').hidden)redraw()});ro.observe($('preview'));
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
-window.KS={drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
+window.KS={geom,drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
