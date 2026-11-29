@@ -1,0 +1,15 @@
+{
+  "name": "kana-sheets-dev",
+  "private": true,
+  "description": "Test dependencies for kana-sheets/dev/test_scan.py (fonts and libraries served locally to the headless browser)",
+  "devDependencies": {
+    "@fontsource/hachi-maru-pop": "^5.0.0",
+    "@fontsource/klee-one": "^5.0.0",
+    "@fontsource/kosugi-maru": "^5.0.0",
+    "@fontsource/yomogi": "^5.0.0",
+    "@fontsource/yusei-magic": "^5.0.0",
+    "@fontsource/zen-kurenaido": "^5.0.0",
+    "js-aruco2": "2.0.0",
+    "jspdf": "2.5.1"
+  }
+}
