@@ -9,7 +9,7 @@ the ground truth (72% correct, 18% wrong character, 10% empty).
 Setup (once):   cd kana-sheets/dev && npm install && pip install playwright opencv-python numpy && playwright install chromium
 Run:            python3 -m http.server 8123 -d ..   (in another terminal)
                 python3 test_scan.py [sheets=6] [seed=1] [severity=1.0]
-Env:            SIZE=0..4 picks the box size (22, 12, 10, 8, 6 mm); NEWPHOTOS=1 regenerates photos; KSOPT='{"grid":6}' overrides feature settings.
+Env:            SIZE=slot picks the box size (6=16, 5=14, 1=12, 2=10, 3=8, 4=6 mm; 0=legacy 22); NEWPHOTOS=1 regenerates photos; KSOPT='{"grid":6}' overrides feature settings.
 """
 import os, asyncio, base64, io, json, random, sys, pathlib, re
 import numpy as np, cv2
@@ -18,7 +18,7 @@ from playwright.async_api import async_playwright
 DEV = pathlib.Path(__file__).resolve().parent
 ROOT = DEV  # node_modules lives next to this script
 OUT = DEV / 'out'; OUT.mkdir(exist_ok=True)
-SIZE = int(os.environ['SIZE']) if os.environ.get('SIZE') else None  # 0..4 = 22,12,10,8,6 mm
+SIZE = int(os.environ['SIZE']) if os.environ.get('SIZE') else None  # slot: 0=22 (legacy), 1=12, 2=10, 3=8, 4=6, 5=14, 6=16 mm
 URL = os.environ.get('KS_URL', 'http://localhost:8123/index.html')
 FS = ROOT / 'node_modules/@fontsource'
 APP_FONTS = [('klee-one', '400'), ('klee-one', '600'), ('yomogi', '400'), ('zen-kurenaido', '400'), ('kosugi-maru', '400')]
