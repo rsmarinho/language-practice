@@ -9,7 +9,7 @@ the ground truth (72% correct, 18% wrong character, 10% empty).
 Setup (once):   cd kana-sheets/dev && npm install && pip install playwright opencv-python numpy && playwright install chromium
 Run:            python3 -m http.server 8123 -d ..   (in another terminal)
                 python3 test_scan.py [sheets=6] [seed=1] [severity=1.0]
-Env:            NEWPHOTOS=1 regenerates photos; KSOPT='{"grid":6}' overrides feature settings.
+Env:            SIZE=slot picks the box size (6=16, 5=14, 1=12, 2=10, 3=8, 4=6 mm; 0=legacy 22); NEWPHOTOS=1 regenerates photos; KSOPT='{"grid":6}' overrides feature settings.
 """
 import os, asyncio, base64, io, json, random, sys, pathlib, re
 import numpy as np, cv2
@@ -18,6 +18,7 @@ from playwright.async_api import async_playwright
 DEV = pathlib.Path(__file__).resolve().parent
 ROOT = DEV  # node_modules lives next to this script
 OUT = DEV / 'out'; OUT.mkdir(exist_ok=True)
+SIZE = int(os.environ['SIZE']) if os.environ.get('SIZE') else None  # slot: 0=22 (legacy), 1=12, 2=10, 3=8, 4=6, 5=14, 6=16 mm
 URL = os.environ.get('KS_URL', 'http://localhost:8123/index.html')
 FS = ROOT / 'node_modules/@fontsource'
 APP_FONTS = [('klee-one', '400'), ('klee-one', '600'), ('yomogi', '400'), ('zen-kurenaido', '400'), ('kosugi-maru', '400')]
@@ -77,10 +78,10 @@ async ({cfg, plan, fonts}) => {
   const x = c.getContext('2d'); x.setTransform(ppm,0,0,ppm,0,0);
   for (const p of plan) {
     if (!p.ch) continue;
-    const X = 17 + p.k*22 + 11 + p.dx, Y = 32 + p.r*22 + 11 + p.dy;
+    const g = KS.geom(cfg); const X = g.gx + (p.k+.5)*g.s + p.dx, Y = g.gy + (p.r+.5)*g.s + p.dy;
     x.save(); x.translate(X, Y); x.rotate(p.rot); x.scale(p.sx, 1);
     x.fillStyle = `rgb(${p.ink},${p.ink},${p.ink+8})`; x.font = `${p.size}px "${p.font}"`;
-    x.textAlign='center'; x.textBaseline='middle'; x.fillText(p.ch, 0, 0.6); x.restore();
+    x.textAlign='center'; x.textBaseline='middle'; x.fillText(p.ch, 0, 0.6*p.size/14); if(p.pen>0){x.lineWidth=p.pen; x.strokeStyle=x.fillStyle; x.strokeText(p.ch, 0, 0.6*p.size/14);} x.restore();
   }
   return c.toDataURL('image/png');
 }
@@ -90,7 +91,8 @@ async def main(n_sheets=6, seed=1, severity=1.0):
     rng = np.random.default_rng(seed); R = random.Random(seed)
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        page = await b.new_page(viewport={'width': 1200, 'height': 900})
+        ctx = await b.new_context(viewport={'width': 1200, 'height': 900}, service_workers='block')  # the app's offline cache would bypass routing
+        page = await ctx.new_page()
         import os
         if os.environ.get('KSOPT'): await page.add_init_script('window.KSOPT='+os.environ['KSOPT'])
         page.on('console', lambda m: print('[console]', m.text) if m.type in ('error',) else None)
@@ -124,19 +126,22 @@ async def main(n_sheets=6, seed=1, severity=1.0):
         scores_c, scores_w = [], []
         for si in range(n_sheets):
             cfg = dict(configs[si % len(configs)]); cfg['seed'] = R.randrange(1024)
+            if SIZE is not None: cfg['size'] = SIZE
             chars = await page.evaluate('cfg => KS.sheetChars(cfg)', cfg)
+            g = await page.evaluate('cfg => KS.geom(cfg)', cfg); s = g['s']
             plan = []
             for r, ch in enumerate(chars):
                 pool = [c for c, s in info.items() if s == info[ch] and c != ch]
-                for k in range(1, 8):
+                for k in range(1, g['cols']):
                     kind = R.choices(['ok', 'wrong', 'empty'], [0.72, 0.18, 0.10])[0]
                     if cfg['trace'] and k == 1: kind = 'empty'
                     c2 = ch if kind == 'ok' else (R.choice(pool) if kind == 'wrong' else '')
                     font = R.choice(['Yusei Magic', 'Hachi Maru Pop'])
-                    plan.append(dict(r=r, k=k, ch=c2, kind=kind, font=font, dx=R.uniform(-1.6, 1.6), dy=R.uniform(-1.6, 1.6),
-                                     rot=R.uniform(-.14, .14), sx=R.uniform(.85, 1.15), size=R.uniform(12, 16.5), ink=R.randint(30, 95)))
+                    plan.append(dict(r=r, k=k, ch=c2, kind=kind, font=font, dx=R.uniform(-.07, .07)*s, dy=R.uniform(-.07, .07)*s, pen=(0.25 if s < 12 else 0),
+                                     rot=R.uniform(-.14, .14), sx=R.uniform(.85, 1.15), size=R.uniform(.55, .75)*s, ink=R.randint(30, 95)))
             data = await page.evaluate(FILL_JS, {'cfg': cfg, 'plan': plan, 'fonts': ['Yusei Magic', 'Hachi Maru Pop']})
             png = base64.b64decode(data.split(',')[1])
+            (OUT / f'sheet_{si}.png').write_bytes(png)
             jpg = photo(png, rng, severity)
             fp = OUT / f'photo_{si}.jpg'; fp.write_bytes(jpg) if not fp.exists() or os.environ.get('NEWPHOTOS') else None
             await page.evaluate('KS.last=null; document.getElementById("status").textContent=""')
