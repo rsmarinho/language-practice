@@ -4,6 +4,16 @@ Print a hiragana or katakana practice sheet or a dictation sheet, write on it by
 
 Everything runs in the browser. Nothing is uploaded.
 
+A bottom menu, like Lesefutter's, has five sections:
+
+- **Practice:** make practice sheets.
+- **Dictation:** dictation sheets and the player.
+- **Check:** photograph and mark a sheet.
+- **Progress:** weakest kana and a sheet from them, a score map of every kana, and the last 30 scans, stored on the device.
+- **Guide:** how to use the app, photo and voice tips, and how marking works.
+
+Sheet previews and the marked photo are sized to fit the visible screen in portrait and landscape.
+
 ## How it works
 
 1. **Sheet generation.** An A4 sheet in one of six box sizes: 16 mm (13 characters × 10 boxes, default), 14 mm (15 × 11), 12 mm (18 × 13), 10 mm (22 × 16), 8 mm (27 × 21) or 6 mm (36 × 28). At 12 mm and up, the model character can show KanjiVG strokes with numbered start points. Six ArUco markers (`ARUCO_MIP_36h12`) sit on it: four corners fix the geometry, and four along the bottom store the sheet code in base 236: script, prompt mode, tracing box, 16 row flags and a shuffle seed. Codes below 2³⁰ are the original 22 mm sheets (no longer offered, still scanned). Above that, a 3-bit size slot sits on top of a 28-bit payload with an 8-bit seed: 1 = 12 mm, 2 = 10, 3 = 8, 4 = 6, 5 = 14, 6 = 16. The scanner rebuilds the character list from that code, so nothing is saved between printing and scanning, and any printer scaling works.
