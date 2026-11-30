@@ -57,10 +57,11 @@ At 6 mm the photo needs to be close and sharp: the sheet should fill the frame. 
 The Dictation tab prints a blank numbered sheet and reads the items aloud with the device's own Japanese voice (Web Speech API). Nothing is sent anywhere except to an online voice, which the voice menu marks as "(online)". If the device has no Japanese voice, the item is shown on screen so a partner can read it.
 
 - **Words:** 149 hiragana and 104 katakana beginner words with English meanings, each in a numbered slot of 7 boxes (the longest word is 7 kana). The number of columns depends on box size: 1 column at 16 and 14 mm, 2 at 12 and 10 mm, 3 at 8 mm, 4 at 6 mm. Columns are always full; words repeat only after the whole list has been used.
-- **Single kana:** a number and one box per item, filling the page: 78 kana at 16 mm up to 612 at 6 mm. ゛゜ kana are optional. を, ぢ and づ are left out because they sound like お, じ and ず. Single kana are spoken in katakana form so は and へ aren't read as particles, and in mixed sets the app says ひらがなの… or カタカナの….
+- **Rows to practise:** the same 16 row chips as Practice. Single kana come only from the chosen rows. Words are limited to those whose every kana is in the chosen rows; small ゃゅょ count as the ya row, っ as the ta row, and ー is always allowed. The info line warns when only a few words fit and they will repeat.
+- **Single kana:** a number and one box per item, filling the page: 78 kana at 16 mm up to 612 at 6 mm. を, ぢ and づ are left out because they sound like お, じ and ず. Single kana are spoken in katakana form so は and へ aren't read as particles, and in mixed sets the app says ひらがなの… or カタカナの….
 - **Player:** ▶ reads 「N番」 then the item twice. Options: Slow, Auto-advance (pause scales with word length), Show meaning (words only), Show the answer, a voice menu, and loading a printed sheet by its code.
 - **Marking:** single kana are marked like practice boxes. Words are aligned to what was written by edit distance, so a missing or extra kana is named without shifting the rest. Small ゃゅょっ are recognised by shape plus size (under 62% of the box). A near miss on the top match inside a word counts as △, not ✕.
-- **Sheet code:** dictation uses the last slot above the practice codes (2³⁰ + 7·2²⁸): 3-bit box size, 2-bit script set, 2-bit kind (0 = first one-word-per-row layout, 1 = words in columns, 2 = single kana, 3 = with ゛゜) and a 20-bit seed.
+- **Sheet code:** row-based dictation sheets use corner markers 240–243 and a fifth code marker. The code is 236⁴ + box size (3 bits) + script set (2) + words/kana (1) + 16 row flags + a 16-bit seed. Older dictation sheets (four code markers, corners 0–3) use the last slot above the practice codes (2³⁰ + 7·2²⁸) and still scan.
 
 Synthetic dictation tests (`dev/test_dict.py`, held-out handwriting fonts):
 
@@ -71,6 +72,7 @@ Synthetic dictation tests (`dev/test_dict.py`, held-out handwriting fonts):
 | Words, 6 mm (4 columns) | 61% | 40 of 41 (1 marked ◯) |
 | Single kana, 16 mm | 94% | 48 of 50 (2 △) |
 | Single kana, 6 mm (612 kana) | 89% | 117 of 120 (3 △) |
+| Single kana, rows ka sa ta ga, 12 mm | 97% | 83 of 85 (2 △) |
 
 All blank items were detected. For word dictation, 8 mm boxes or larger work best.
 

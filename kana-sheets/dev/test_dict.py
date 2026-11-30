@@ -5,6 +5,7 @@ Fills a dictation sheet with held-out handwriting fonts: correct words
 extra kana and blank rows. Turns it into a simulated phone photo, scans it
 in the page and compares each word's verdict with the truth.
 
+ROWS=0x7ff (env) makes a row-based sheet (five code markers).
 Run like test_scan.py:  python3 test_dict.py [sheets=3] [seed=1] [size_slot=6] [kind=1: words, 2: single kana, 3: with ゛゜]
 """
 import os, sys, asyncio, base64, random, re, json
@@ -53,6 +54,7 @@ async def main(n=3, seed=1, slot=6, dkind=1):
         conf = Counter(); bad_examples = []
         for si in range(n):
             d = {'dict': 1, 'set': si % 3, 'size': slot, 'kind': dkind, 'seed': R.randrange(1048576)}
+            if os.environ.get('ROWS'): d.update(ext=1, rows=int(os.environ['ROWS'], 0), seed=d['seed'] % 65536, kind=2 if dkind >= 2 else 1)
             words = await page.evaluate('d => KS.dictItems(d)', d)
             g = await page.evaluate('d => KS.dgeom(d)', d); s = g['s']
             info = await page.evaluate('Object.entries(KS.INFO).filter(([k,v])=>v.row>=0).map(([k,v])=>[k,v.s])')

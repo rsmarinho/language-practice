@@ -222,7 +222,6 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
         <button class="chip" data-kind="1" aria-pressed="true"><span class="kana">ねこ</span><small>Words</small></button>
         <button class="chip" data-kind="2" aria-pressed="false"><span class="kana">か</span><small>Single kana</small></button>
       </div>
-      <label class="check" id="dakWrap"><input type="checkbox" id="dDak"><span>Include ゛ ゜ kana <span class="note">(が, ぱ …)</span></span></label>
     </fieldset>
     <fieldset><legend>Script</legend>
       <div class="seg" id="dsetSeg">
@@ -230,6 +229,10 @@ legend{font-weight:650;margin-bottom:8px;font-size:15px}
         <button class="chip" data-set="1" aria-pressed="false"><span class="kana">ア</span><small>Katakana</small></button>
         <button class="chip" data-set="2" aria-pressed="false"><span class="kana">あア</span><small>Mixed</small></button>
       </div>
+    </fieldset>
+    <fieldset><legend>Rows to practise</legend>
+      <div class="seg" id="drowSeg"></div>
+      <div class="mini"><button class="link" id="dAllBasic">All basic</button><button class="link" id="dAllDak">All with ゛ ゜</button><button class="link" id="dClear">Clear</button></div>
     </fieldset>
     <fieldset><legend>Box size</legend>
       <div class="seg" id="dsizeSeg">
@@ -382,7 +385,9 @@ const SIZES=[22,12,10,8,6,14,16];
 function geom(c){const s=SIZES[c.size||0]||22;if(s===22)return{s,cols:8,rows:10,gx:17,gy:32,ins:1.7};
   const cols=Math.floor(176/s),rows=Math.floor(220/s);return{s,cols,rows,gx:105-cols*s/2,gy:32,ins:Math.max(.55,s*.08)}}
 const CORNERS=[[10,10],[186,10],[186,273],[10,273]];
-const CODES=[[40,273],[58,273],[76,273],[94,273]];
+const CODES=[[40,273],[58,273],[76,273],[94,273],[112,273]];
+// dictation sheets with row choices use corner ids 240–243 and a fifth code marker
+const EXT_CORNER=240,B4=236**4;
 const BASE=236;
 let DICT=null; function dict(){return DICT||(DICT=new AR.Dictionary('ARUCO_MIP_36h12'))}
 
@@ -390,7 +395,7 @@ let DICT=null; function dict(){return DICT||(DICT=new AR.Dictionary('ARUCO_MIP_3
 // 22 mm sheets keep the original 30-bit code; smaller boxes use 2^30 + size slot, with an 8-bit seed
 function norm(c){const size=c.size||0;return Object.assign({},c,{size,seed:size?c.seed%256:c.seed%1024})}
 function encode(c){c=norm(c);const v=c.script+c.model*4+c.trace*8+c.rows*16+c.seed*1048576;return c.size?2**30+(c.size-1)*2**28+v:v}
-function decode(v){if(v>=DBASE)return decodeD(v);let size=0;if(v>=2**30){const r=v-2**30;size=1+Math.floor(r/2**28);v=r%2**28}
+function decode(v){if(v>=B4)return decodeE(v);if(v>=DBASE)return decodeD(v);let size=0;if(v>=2**30){const r=v-2**30;size=1+Math.floor(r/2**28);v=r%2**28}
   return{script:v%4,model:Math.floor(v/4)%2,trace:Math.floor(v/8)%2,rows:Math.floor(v/16)%65536,seed:Math.floor(v/1048576)%1024,size}}
 function digits(v){const d=[];for(let i=0;i<4;i++){d.push(v%BASE);v=Math.floor(v/BASE)}return d}
 /* ---------- dictation data ---------- */
@@ -403,6 +408,10 @@ INFO['ー']={c:'ー',row:-1,j:0,s:1,r:'long vowel mark'};BY_SCRIPT[2]=['ー'];BY
 const DBASE=2**30+7*2**28;
 // kind: 0 = one word per row (first dictation layout), 1 = words in columns of 7 boxes, 2 = single kana, 3 = single kana with ゛゜
 function encodeD(d){return DBASE+d.size+d.set*8+(d.kind||0)*32+(d.seed%1048576)*128}
+function encodeE(d){return B4+d.size+d.set*8+(d.kind>=2?32:0)+d.rows*64+(d.seed%65536)*4194304}
+function decodeE(v){const r=v-B4;return{dict:1,ext:1,size:r%8,set:Math.floor(r/8)%4,kind:Math.floor(r/32)%2?2:1,rows:Math.floor(r/64)%65536,seed:Math.floor(r/4194304)}}
+function codeOf(c){return c.dict?(c.ext?encodeE(c):encodeD(c)):encode(c)}
+function digitsN(v,n){const d=[];for(let i=0;i<n;i++){d.push(v%BASE);v=Math.floor(v/BASE)}return d}
 function decodeD(v){const r=v-DBASE;return{dict:1,size:r%8,set:Math.floor(r/8)%4,kind:Math.floor(r/32)%4,seed:Math.floor(r/128)}}
 function dgeom(d){const s=SIZES[d.size]||16,ins=Math.max(.55,s*.08),rows=Math.floor(220/s);
   if(!d.kind){const g=geom(d);return{s,kind:0,numW:s,boxes:g.cols-1,gap:0,dcols:1,rows,itemW:g.cols*s,gx:g.gx,gy:g.gy,ins,cap:rows}}
@@ -413,14 +422,17 @@ function itemPos(g,i){const c=Math.floor(i/g.rows),r=i%g.rows;return{x:g.gx+c*(g
 const KANA_POOL=[0,1].map(sc=>[...ROWS.slice(0,11).map(r=>r[1+sc]).join('')].filter(c=>c!=='を'&&c!=='ヲ'));
 const DAK_POOL=[0,1].map(sc=>[...ROWS.slice(11).map(r=>r[1+sc]).join('')].filter(c=>!'ぢづヂヅ'.includes(c)));
 const toKata=c=>c.replace(/[ぁ-ゖ]/g,m=>String.fromCharCode(m.charCodeAt(0)+0x60));
-function dictItems(d){const g=dgeom(d),rng=mulberry(d.seed*7919+d.set*13+d.size*101+(d.kind||0)*577+5);
+const rowOf=c=>{const i=INFO[SMALL[c]||c];return i?i.row:-1};
+function dictItems(d){const g=dgeom(d),rng=mulberry(d.seed*7919+d.set*13+d.size*101+(d.kind||0)*577+5+(d.ext?d.rows*31337:0));
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const k=Math.floor(rng()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
   if(d.kind>=2){const scripts=d.set===2?[0,1]:[d.set],out=[];let bag=[];
-    while(out.length<g.cap){if(!bag.length)bag=shuffle(scripts.flatMap(sc=>[...KANA_POOL[sc],...(d.kind===3?DAK_POOL[sc]:[])]));
+    const mask=d.ext?d.rows:(d.kind===3?0xffff:0x7ff),all=scripts.flatMap(sc=>ROWS.flatMap((r,i)=>mask>>i&1?[...r[1+sc]]:[]).filter(c=>!'をヲぢづヂヅ'.includes(c)));
+    out.pool=all.length;if(!all.length)return out;
+    while(out.length<g.cap){if(!bag.length)bag=shuffle(all.slice());
       const c=bag.pop(),i=INFO[c];out.push({w:c,m:i.r+(d.set===2?(i.s?' · katakana':' · hiragana'):''),s:i.s,kana:true})}return out}
-  const pool=[...(d.set!==1?WORDS.h.map(w=>[w[0],w[1],0]):[]),...(d.set!==0?WORDS.k.map(w=>[w[0],w[1],1]):[])].filter(w=>[...w[0]].length<=g.boxes);
+  const pool=[...(d.set!==1?WORDS.h.map(w=>[w[0],w[1],0]):[]),...(d.set!==0?WORDS.k.map(w=>[w[0],w[1],1]):[])].filter(w=>[...w[0]].length<=g.boxes&&(!d.ext||[...w[0]].every(c=>c==='ー'||d.rows>>rowOf(c)&1)));
   if(!d.kind)return shuffle(pool).slice(0,g.cap).map(([w,m,s])=>({w,m,s}));
-  const out=[];let bag=[];while(out.length<g.cap){if(!bag.length)bag=shuffle(pool.slice());const [w,m,s]=bag.pop();out.push({w,m,s})}return out}
+  const out=[];out.pool=pool.length;if(!pool.length)return out;let bag=[];while(out.length<g.cap){if(!bag.length)bag=shuffle(pool.slice());const [w,m,s]=bag.pop();out.push({w,m,s})}return out}
 const dictWords=dictItems;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function sheetChars(c){c=norm(c);const NROW=geom(c).rows;
@@ -433,7 +445,8 @@ function sheetChars(c){c=norm(c);const NROW=geom(c).rows;
 /* ---------- drawing the sheet ---------- */
 function drawMarker(ctx,id,x,y){const code=dict().codeList[id];ctx.fillStyle='#000';ctx.fillRect(x,y,MK,MK);ctx.fillStyle='#fff';
   for(let r=0;r<6;r++)for(let q=0;q<6;q++)if(code[r*6+q]==='1')ctx.fillRect(x+U*(1+q)-.01,y+U*(1+r)-.01,U+.02,U+.02)}
-function describe(c){if(c.dict)return 'Dictation · '+['Hiragana','Katakana','Mixed'][c.set]+(c.kind>=2?' kana'+(c.kind===3?' with ゛゜':''):' words')+' · '+SIZES[c.size]+' mm boxes';const sc=['Hiragana','Katakana','Mixed'][c.script]+(c.size?' · '+SIZES[c.size]+' mm boxes':'');const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
+function rowNames(m){const r=ROWS.filter((_,i)=>m>>i&1).map(x=>x[0]);return m===0xffff?'all rows':m===0x7ff?'all basic rows':r.length>6?r.length+' rows':'rows '+r.join(' ')}
+function describe(c){if(c.dict)return 'Dictation · '+['Hiragana','Katakana','Mixed'][c.set]+(c.kind>=2?' kana'+(c.kind===3?' with ゛゜':''):' words')+(c.ext?' · '+rowNames(c.rows):'')+' · '+SIZES[c.size]+' mm boxes';const sc=['Hiragana','Katakana','Mixed'][c.script]+(c.size?' · '+SIZES[c.size]+' mm boxes':'');const rows=ROWS.filter((r,i)=>c.rows>>i&1).map(r=>r[0]);
   return sc+' · '+(rows.length>6?rows.length+' rows':rows.join(' '))+' · '+(c.model?'copy':'from memory')}
 function drawDictBody(ctx,c){const g=dgeom(c),n=dictItems(c).length,S=g.s,thin=S<12?.16:.22;
   for(let i=0;i<n;i++){const {x,y}=itemPos(g,i),bx=x+g.numW;
@@ -451,8 +464,8 @@ function drawSheet(canvas,c,ppm){c=c.dict?c:norm(c);const g=geom(c),CELL=g.s,COL
   canvas.width=Math.round(W*ppm);canvas.height=Math.round(H*ppm);
   const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(ppm,0,0,ppm,0,0);
-  CORNERS.forEach((p,i)=>drawMarker(ctx,i,p[0],p[1]));
-  digits(c.dict?encodeD(c):encode(c)).forEach((d,i)=>drawMarker(ctx,4+d,CODES[i][0],CODES[i][1]));
+  CORNERS.forEach((p,i)=>drawMarker(ctx,(c.ext?EXT_CORNER:0)+i,p[0],p[1]));
+  digitsN(codeOf(c),c.ext?5:4).forEach((d,i)=>drawMarker(ctx,4+d,CODES[i][0],CODES[i][1]));
   const chars=c.dict?null:sheetChars(c);
   ctx.fillStyle='#111';ctx.textBaseline='alphabetic';ctx.textAlign='left';
   ctx.font='600 7px "Klee One", serif';ctx.fillText(c.dict?'かな書き取り':'かな練習',29,19.5);
@@ -487,8 +500,8 @@ function drawSheet(canvas,c,ppm){c=c.dict?c:norm(c);const g=geom(c),CELL=g.s,COL
   ctx.fillStyle='#444';ctx.font='3px system-ui, sans-serif';
   ctx.fillText(c.dict?(c.kind>=2?'Write each kana you hear in the box after its number.':'Write each word you hear, one kana per box, starting at the left. Small ゃ ゅ ょ っ go small in their box.'):'Write each character in the boxes, a dark pen or soft pencil works best.',FX,GY+NROW*CELL+7);
   ctx.fillText('Then photograph the whole sheet, flat, with all six black squares visible.'+(!c.dict&&small&&!c.model?' UPPERCASE romaji = katakana.':''),FX,GY+NROW*CELL+11.5);
-  ctx.font='2.6px system-ui, sans-serif';ctx.fillStyle='#777';ctx.fillText('Sheet code',113,278.5);
-  ctx.font='600 3.6px system-ui, sans-serif';ctx.fillStyle='#333';ctx.fillText((c.dict?encodeD(c):encode(c)).toString(36).toUpperCase(),113,283.5);
+  ctx.font='2.6px system-ui, sans-serif';ctx.fillStyle='#777';ctx.fillText('Sheet code',c.ext?131:113,278.5);
+  ctx.font='600 3.6px system-ui, sans-serif';ctx.fillStyle='#333';ctx.fillText(codeOf(c).toString(36).toUpperCase(),c.ext?131:113,283.5);
   return chars}
 
 /* ---------- small linear algebra ---------- */
@@ -526,11 +539,13 @@ function detect(img){
     const k=Math.min(1,side/Math.max(img.w,img.h)),w=Math.round(img.w*k),h=Math.round(img.h*k);
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img.cv,0,0,w,h);
     let ms=[];try{ms=det.detect({width:w,height:h,data:x.getImageData(0,0,w,h).data})}catch(e){}
-    for(const m of ms)if(m.id<4+BASE)all.push({id:m.id,d:m.hammingDistance,c:m.corners.map(p=>[p.x/k,p.y/k])});
+    for(const m of ms)if(m.id<4+BASE||(m.id>=EXT_CORNER&&m.id<EXT_CORNER+4))all.push({id:m.id,d:m.hammingDistance,c:m.corners.map(p=>[p.x/k,p.y/k])});
     const clean=all.filter(m=>m.d===0),ids=new Set(clean.map(m=>m.id));
-    if([0,1,2,3].every(i=>ids.has(i))&&clean.filter(m=>m.id>=4).length>=4)break}
-  const corners={};for(const m of all)if(m.id<4&&(!corners[m.id]||m.d<corners[m.id].d))corners[m.id]=m;
-  return{corners,codes:all.filter(m=>m.id>=4),nc:Object.keys(corners).length}}
+    const ext=clean.some(m=>m.id>=EXT_CORNER),base=ext?EXT_CORNER:0;
+    if([0,1,2,3].every(i=>ids.has(base+i))&&clean.filter(m=>m.id>=4&&m.id<4+BASE).length>=(ext?5:4))break}
+  const nExt=all.filter(m=>m.id>=EXT_CORNER).length,nStd=all.filter(m=>m.id<4).length,ext=nExt>nStd,base=ext?EXT_CORNER:0;
+  const corners={};for(const m of all){const k=m.id-base;if(k<0||k>3)continue;if(!corners[k]||m.d<corners[k].d)corners[k]=m}
+  return{corners,ext,codes:all.filter(m=>m.id>=4&&m.id<4+BASE),nc:Object.keys(corners).length}}
 function locate(img){
   const found=detect(img);if(found.nc<2)return{err:'Couldn’t find the corner squares. Make sure all four corners of the sheet are in the photo and in focus.'};
   const P=[];const sq=(x,y)=>[[x,y],[x+MK,y],[x+MK,y+MK],[x,y+MK]];
@@ -539,14 +554,15 @@ function locate(img){
   if(!map)return{err:'The sheet geometry didn’t make sense. Try a straighter photo.'};
   // assign code markers by position, voting across detection scales
   const dig=[];
-  for(let i=0;i<4;i++){const [cx,cy]=map(CODES[i][0]+MK/2,CODES[i][1]+MK/2);const [ex,ey]=map(CODES[i][0]+MK,CODES[i][1]+MK/2);const tol=Math.hypot(ex-cx,ey-cy)*1.2;
+  const nCodes=found.ext?5:4;
+  for(let i=0;i<nCodes;i++){const [cx,cy]=map(CODES[i][0]+MK/2,CODES[i][1]+MK/2);const [ex,ey]=map(CODES[i][0]+MK,CODES[i][1]+MK/2);const tol=Math.hypot(ex-cx,ey-cy)*1.2;
     const votes={};for(const m of found.codes){const mx=(m.c[0][0]+m.c[2][0])/2,my=(m.c[0][1]+m.c[2][1])/2;if(Math.hypot(mx-cx,my-cy)>=tol)continue;
       const v=votes[m.id]||(votes[m.id]={n:0,d:99,m});v.n+=1-m.d/5;if(m.d<v.d){v.d=m.d;v.m=m}}
     const best=Object.values(votes).sort((a,b)=>b.n-a.n||a.d-b.d)[0];
     if(!best)return{err:'Found the corners but couldn’t read the sheet code along the bottom. Keep the bottom row of squares sharp and unshadowed.'};
     const hit=best.m;dig.push(hit.id-4);const s=sq(...CODES[i]);for(let q=0;q<4;q++)P.push([s[q][0],s[q][1],hit.c[q][0],hit.c[q][1]])}
-  const v=dig[0]+dig[1]*BASE+dig[2]*BASE*BASE+dig[3]*BASE*BASE*BASE,cfg=decode(v);
-  if(cfg.dict?(cfg.size<1||cfg.size>6||cfg.set>2):(!cfg.rows||cfg.script>2||cfg.size>6))return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
+  const v=dig.reduce((t,d,i)=>t+d*BASE**i,0),cfg=decode(v);
+  if(found.ext!==!!cfg.ext||(cfg.dict?(cfg.size<1||cfg.size>6||cfg.set>2||(cfg.ext&&!cfg.rows)):(!cfg.rows||cfg.script>2||cfg.size>6)))return{err:'The sheet code didn’t decode. Was this sheet made with this app?'};
   map=fitH(P)||map;
   let fitErr=0;P.forEach(p=>{const [x,y]=map(p[0],p[1]);fitErr+=Math.hypot(x-p[2],y-p[3])});fitErr/=P.length;
   const [ax,ay]=map(0,0),[bx,by]=map(W,0);const ppmPhoto=Math.hypot(bx-ax,by-ay)/W;
@@ -756,7 +772,7 @@ let downloads=null;
 const SHEET_TEXT='かな練習書き取り'+BY_SCRIPT[0].join('')+BY_SCRIPT[1].join('');
 async function sheetFonts(){try{await Promise.all([document.fonts.load('600 20px "Klee One"',SHEET_TEXT),document.fonts.load('400 20px "Klee One"',SHEET_TEXT)])}catch(e){}}
 async function bigSheet(sc=cfg){await sheetFonts();const c=document.createElement('canvas');drawSheet(c,sc,11.811);return c}
-function fname(ext,sc=cfg){return (sc.dict?'kana-dictation-'+encodeD(sc).toString(36):'kana-sheet-'+encode(sc).toString(36))+'.'+ext}
+function fname(ext,sc=cfg){return (sc.dict?'kana-dictation-':'kana-sheet-')+codeOf(sc).toString(36)+'.'+ext}
 function showImage(c){$('overlayImg').src=c.toDataURL('image/png');$('imgOverlay').hidden=false}
 $('closeOverlay').onclick=()=>$('imgOverlay').hidden=true;
 async function saveBlob(blob,ext,canvas,sc=cfg){
@@ -772,8 +788,10 @@ async function savePdf(btn,sc){btn.disabled=true;const old=btn.textContent;btn.t
 $('dlPng').onclick=()=>savePng(cfg);$('dlPdf').onclick=e=>savePdf(e.currentTarget,cfg);
 
 /* ---------- UI: dictation ---------- */
-const dcfg=Object.assign({dict:1,set:0,size:6,kind:1,seed:Math.floor(Math.random()*1048576),slow:0,mean:1,auto:0},store.get('kana-dict',{}));
-if(!dcfg.kind)dcfg.kind=1;dcfg.seed%=1048576;
+const dcfg=Object.assign({dict:1,ext:1,rows:0x7ff,set:0,size:6,kind:1,seed:Math.floor(Math.random()*65536),slow:0,mean:1,auto:0},store.get('kana-dict',{}));
+// settings saved before row choices existed (or a reloaded older sheet) become a row-based sheet once anything changes
+function toExt(){delete dcfg.loaded;if(dcfg.ext)return;dcfg.rows=dcfg.kind===3?0xffff:0x7ff;dcfg.kind=dcfg.kind>=2?2:1;dcfg.ext=1;dcfg.seed%=65536}
+if(!dcfg.ext&&!dcfg.loaded)toExt();
 let pIdx=0,pWords=[],pState='idle',revealed=false,noVoice=false,autoTimer=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // dictation speaks with the device's own Japanese voice (Web Speech API), nothing leaves the device
@@ -798,7 +816,7 @@ async function playAt(i){stopSpeech();pIdx=Math.max(0,Math.min(pWords.length-1,i
   pState='idle';renderPlayer();
   if(dcfg.auto&&res==='ok'&&pIdx<pWords.length-1){const ms=(w.kana?3000:3500+1300*[...w.w].length)*(dcfg.slow?1.4:1),t0=Date.now();pState='waiting';renderPlayer();
     const tick=()=>{if(pState!=='waiting')return;const f=(Date.now()-t0)/ms;$('pBar').style.width=Math.min(100,f*100)+'%';if(f>=1)playAt(pIdx+1);else autoTimer=setTimeout(tick,100)};tick()}}
-function renderPlayer(){const w=pWords[pIdx];if(!w)return;$('pIdx').textContent=pIdx+1;$('pTot').textContent=pWords.length;
+function renderPlayer(){const w=pWords[pIdx];if(!w){$('pIdx').textContent=0;$('pTot').textContent=0;$('pWord').textContent='';$('pMean').textContent='';return}$('pIdx').textContent=pIdx+1;$('pTot').textContent=pWords.length;
   const show=revealed||noVoice;$('pWord').textContent=w.w;$('pWord').classList.toggle('hide',!show);$('pWord').setAttribute('aria-hidden',show?'false':'true');
   $('pUnit').textContent=w.kana?'Kana':'Word';
   $('pMean').textContent=w.kana?(show?w.m:dcfg.set===2?(w.s?'katakana':'hiragana'):''):(dcfg.mean||show?w.m:'');
@@ -810,20 +828,28 @@ function renderPlayer(){const w=pWords[pIdx];if(!w)return;$('pIdx').textContent=
   $('pPrev').disabled=pIdx===0;$('pNext').disabled=pIdx>=pWords.length-1}
 function syncDict(){document.querySelectorAll('#dsetSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.set===dcfg.set));
   const kana=dcfg.kind>=2;document.querySelectorAll('#dkindSeg .chip').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.kind>=2)===kana));
-  $('dDak').checked=dcfg.kind===3;$('dDak').disabled=!kana;$('dakWrap').style.opacity=kana?1:.55;
-  $('dHow').textContent=kana?'Print the blank sheet, press ▶ and write each kana you hear in the box after its number. Then check the photo in the third tab.':'Print the blank sheet, press ▶ and write each word you hear, one kana per box from the left. Small ゃ ゅ ょ っ go small in their box. Then check the photo in the third tab.';
+  const rm=dcfg.ext?dcfg.rows:(dcfg.kind===3?0xffff:0x7ff);
+  document.querySelectorAll('#drowSeg .chip').forEach(b=>{const i=+b.dataset.row;b.setAttribute('aria-pressed',!!(rm>>i&1));b.querySelector('.kana').textContent=[...ROWS[i][dcfg.set===1?2:1]][0]});
+  const none=!pWords.length;['dlPdfD','dlPngD','newWords','pSay','pPrev','pNext'].forEach(id=>$(id).disabled=none||(id==='pPrev'&&pIdx===0)||(id==='pNext'&&pIdx>=pWords.length-1));
+  $('dHow').textContent=kana?'Print the blank sheet, press ▶ and write each kana you hear in the box after its number. Then photograph it in Check.':'Print the blank sheet, press ▶ and write each word you hear, one kana per box from the left. Small ゃ ゅ ょ っ go small in their box. Then photograph it in Check.';
   document.querySelectorAll('#dsizeSeg .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===dcfg.size));
   $('pSlow').checked=!!dcfg.slow;$('pMeanT').checked=!!dcfg.mean;$('pAuto').checked=!!dcfg.auto;
-  const g=dgeom(dcfg);$('dInfo').textContent=(kana?`${pWords.length} kana in ${g.dcols} columns.`:`${pWords.length} words in ${g.dcols} column${g.dcols>1?'s':''}, ${g.boxes} boxes each.`)+` Sheet code ${encodeD(dcfg).toString(36).toUpperCase()}.`;
+  const g=dgeom(dcfg),pool=pWords.pool||0;
+  $('dInfo').textContent=!rm?'Pick at least one row.':none?'No words in the list use only these rows. Add a few more rows, or switch to single kana.':
+    (kana?`${pWords.length} kana in ${g.dcols} columns, from ${pool} different kana.`:`${pWords.length} words in ${g.dcols} column${g.dcols>1?'s':''}, from ${pool} word${pool>1?'s':''} that use only these rows.`+(pool<pWords.length/2?' Words will repeat a lot: add rows, or try single kana.':''))+` Sheet code ${codeOf(dcfg).toString(36).toUpperCase()}.`;
   $('dList').innerHTML=pWords.map(w=>`<li>${esc(w.w)} <span class="note">${esc(w.m)}</span></li>`).join('');renderPlayer()}
 let dTimer=0;
 function dictRedraw(keepIdx){store.set('kana-dict',dcfg);pWords=dictItems(dcfg);if(!keepIdx){stopSpeech();pIdx=0;revealed=false}syncDict();clearTimeout(dTimer);
   dTimer=setTimeout(async()=>{await sheetFonts();const cv=$('dpreview'),ppm=Math.min(5,Math.max(2.4,sheetFit(cv)*(window.devicePixelRatio||1)/W));drawSheet(cv,dcfg,ppm)},30)}
-$('dkindSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.kind=+b.dataset.kind===2?($('dDak').checked?3:2):1;dictRedraw()};
-$('dDak').onchange=e=>{if(dcfg.kind>=2){dcfg.kind=e.target.checked?3:2;dictRedraw()}};
-$('dsetSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.set=+b.dataset.set;dictRedraw()};
-$('dsizeSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;dcfg.size=+b.dataset.size;dictRedraw()};
-$('newWords').onclick=()=>{dcfg.seed=Math.floor(Math.random()*1048576);dictRedraw()};
+$('dkindSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;toExt();dcfg.kind=+b.dataset.kind===2?2:1;dictRedraw()};
+$('drowSeg').innerHTML=ROWS.map((r,i)=>`<button class="chip" data-row="${i}" aria-pressed="false"><span class="kana">${r[1][0]}</span><small>${r[0]}</small></button>`).join('');
+$('drowSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;toExt();dcfg.rows^=1<<+b.dataset.row;dictRedraw()};
+$('dAllBasic').onclick=()=>{toExt();dcfg.rows=(dcfg.rows&~0x7ff)|0x7ff;dictRedraw()};
+$('dAllDak').onclick=()=>{toExt();dcfg.rows=(dcfg.rows&0x7ff)|0xf800;dictRedraw()};
+$('dClear').onclick=()=>{toExt();dcfg.rows=0;dictRedraw()};
+$('dsetSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;toExt();dcfg.set=+b.dataset.set;dictRedraw()};
+$('dsizeSeg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;toExt();dcfg.size=+b.dataset.size;dictRedraw()};
+$('newWords').onclick=()=>{toExt();dcfg.seed=Math.floor(Math.random()*65536);dictRedraw()};
 $('pSlow').onchange=e=>{dcfg.slow=e.target.checked?1:0;store.set('kana-dict',dcfg)};
 $('pMeanT').onchange=e=>{dcfg.mean=e.target.checked?1:0;store.set('kana-dict',dcfg);renderPlayer()};
 $('pAuto').onchange=e=>{dcfg.auto=e.target.checked?1:0;store.set('kana-dict',dcfg);if(!dcfg.auto&&pState==='waiting'){stopSpeech();renderPlayer()}};
@@ -833,9 +859,10 @@ $('pPrev').onclick=()=>{if(noVoice){stopSpeech();pIdx=Math.max(0,pIdx-1);renderP
 $('pReveal').onclick=()=>{revealed=!revealed;renderPlayer()};
 $('dlPngD').onclick=()=>savePng(dcfg);$('dlPdfD').onclick=e=>savePdf(e.currentTarget,dcfg);
 $('codeLoad').onclick=()=>{const raw=$('codeIn').value.trim().replace(/\s+/g,''),v=parseInt(raw,36),m=$('codeMsg');
-  if(!raw||!isFinite(v)||v<DBASE||v>=236**4){m.textContent=v<DBASE?'That code is for a practice sheet, not a dictation sheet.':'That code doesn’t look right. It’s printed under “Sheet code” at the bottom of the sheet.';return}
-  const d=decodeD(v);if(d.size<1||d.size>6||d.set>2){m.textContent='That code doesn’t look right.';return}
-  Object.assign(dcfg,{set:d.set,size:d.size,kind:d.kind,seed:d.seed});dictRedraw();m.textContent='Loaded: '+describe(dcfg)+'.'};
+  if(!raw||!isFinite(v)||v>=236**5){m.textContent='That code doesn’t look right. It’s printed under “Sheet code” at the bottom of the sheet.';return}
+  if(v<DBASE){m.textContent='That code is for a practice sheet, not a dictation sheet.';return}
+  const d=decode(v);if(d.size<1||d.size>6||d.set>2||(d.ext&&!d.rows)){m.textContent='That code doesn’t look right.';return}
+  for(const k of ['ext','rows','set','size','kind','seed'])delete dcfg[k];Object.assign(dcfg,d,{ext:d.ext||0,loaded:!d.ext});dictRedraw();m.textContent='Loaded: '+describe(dcfg)+'.'};
 $('codeIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('codeLoad').click()}};
 try{speechSynthesis.onvoiceschanged=syncVoices}catch(e){}
 $('pVoiceSel').onchange=e=>{const v=jaVoices()[+e.target.value];if(v){dcfg.voice=v.name;store.set('kana-dict',dcfg)}};
@@ -949,7 +976,7 @@ addEventListener('hashchange',()=>go(VIEWS[location.hash]||'make'));
 pWords=dictItems(dcfg);go(VIEWS[location.hash]||'make');renderHistory();
 const ro=new ResizeObserver(()=>{if(!$('view-make').hidden)redraw();if(!$('view-dict').hidden)dictRedraw(true)});ro.observe($('preview').parentElement);ro.observe($('dpreview').parentElement);
 if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{})}
-window.KS={dcfg,dictRedraw,dictWords,dictItems,dgeom,itemPos,encodeD,decodeD,geom,drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
+window.KS={codeOf,decode,dcfg,dictRedraw,dictWords,dictItems,dgeom,itemPos,encodeD,decodeD,geom,drawSheet,encode,decode,sheetChars,scan,templates,ensureFonts,cfg,INFO,setCfg:o=>{Object.assign(cfg,o);redraw()},handleFile};
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
