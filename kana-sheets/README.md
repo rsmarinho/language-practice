@@ -76,6 +76,15 @@ Synthetic dictation tests (`dev/test_dict.py`, held-out handwriting fonts):
 
 All blank items were detected. For word dictation, 8 mm boxes or larger work best.
 
+## Printed notebooks (A5, Amazon KDP)
+
+Four 120-page A5 notebooks use the app: **Hiragana**, **Katakana**, **Dictation** and **Complete** (all three). `notebooks/build.py` builds each interior PDF and full-wrap cover PDF for KDP: 5.83 × 8.27 in trim, no bleed, white paper, 0.27 in spine, 0.125 in cover bleed.
+
+- **Page definitions:** every page is defined in the app (`nbDef`, edition 1), and the scanner reads only notebook × 1024 + page from three code markers (two digits plus a checksum). Corner markers 244–247 mark A5 notebook pages. **Never change an existing page's content**, because printed copies depend on it; a new edition needs new notebook numbers.
+- **Layout:** 14 mm side margins on both sides, so left and right pages share one layout and stay clear of the spine. Practice pages have 13 rows × 9 boxes at 12 mm, with the model and KanjiVG stroke numbers; the first box is grey on lesson pages. Dictation pages are numbered: 13 words × 7 boxes, or 65 single kana. The app reads dictation pages aloud from *Dictation → Dictating from a Kana Sheets notebook?*.
+- **Content:** Hiragana and Katakana each have 18 lesson pages, 10 pages of ゛゜ lessons, 7 reviews, 4 look-alike pages and 75 pages from memory. Dictation has 57 hiragana and 57 katakana pages that grow from two rows to all 71 kana, alternating single kana and words. Complete has 38 pages each of hiragana, katakana and dictation. Pages 1–4 are the title, how-to and charts; 119–120 are a progress log.
+- **Test** (`dev/test_notebook.py`): simulated photos with the page bending into the spine. With a 2.5 mm pull, 165 of 165 correct practice boxes and 113 of 114 correct dictation items were accepted, and 30 of 32 wrong boxes plus 18 of 19 dictation mistakes were marked ✕. With a 5 mm pull, no wrong box was marked ◯. Pages taken from the finished PDFs all decode, and their empty boxes stay empty.
+
 ## Stroke hints
 
 Each character's detail view shows its stroke order, with a ▶ Play animation and a strip with one frame per stroke (start dots in red). Sheets with 12 mm boxes or larger can show numbered strokes on the model character. The data in `strokes.js` is converted from [KanjiVG](https://kanjivg.tagaini.net/) (© Ulrich Apel, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)), in the same format as `kanji/strokes.js`.
